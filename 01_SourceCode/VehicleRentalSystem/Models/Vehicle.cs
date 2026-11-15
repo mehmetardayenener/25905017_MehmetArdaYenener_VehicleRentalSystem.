@@ -91,7 +91,7 @@ namespace VehicleRentalSystem.Models
         }
 
         /// <summary>
-        /// Araç Modeli. Boş olamaz ve yalnızca sembolden oluşamaz.
+        /// Araç Modeli. Boş olamaz, yalnızca sembolden oluşamaz (Örn: Corolla, 3008, i20, Focus).
         /// </summary>
         public string Model
         {
@@ -105,9 +105,15 @@ namespace VehicleRentalSystem.Models
                 if (clean.Length < 2 || clean.Length > 40)
                     throw new ArgumentException("Araç modeli en az 2, en fazla 40 karakter olmalıdır!");
 
-                if (!clean.Any(char.IsLetter) || !Regex.IsMatch(clean, @"^[a-zA-ZğüşıöçĞÜŞİÖÇ0-9\s\-\.]+$"))
+                if (!clean.Any(char.IsLetterOrDigit) || !Regex.IsMatch(clean, @"^[a-zA-ZğüşıöçĞÜŞİÖÇ0-9\s\-\.]+$"))
                 {
-                    throw new ArgumentException("Geçersiz araç modeli! Model en az bir harf içermeli ve özel sembol barındırmamalıdır (Örn: Corolla, Focus, Clio).");
+                    throw new ArgumentException("Geçersiz araç modeli! Model yalnızca harf/rakam içermeli ve özel sembol barındırmamalıdır (Örn: Corolla, 3008, Focus).");
+                }
+
+                // Aynı karakterin anlamsızca tekrarını engelle (Örn: "11111" veya "aaaaa")
+                if (clean.Distinct().Count() < 2)
+                {
+                    throw new ArgumentException("Lütfen gerçekçi ve geçerli bir araç modeli giriniz (Örn: Corolla, 3008, Clio)!");
                 }
 
                 _model = clean;

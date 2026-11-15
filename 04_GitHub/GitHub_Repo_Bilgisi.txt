@@ -1,0 +1,10 @@
+﻿BGY203 / YBS223 NESNE TABANLI PROGRAMLAMA PROJE ÖDEVİ
+Öğrenci Adı Soyadı    : Mehmet Arda Yenener
+Öğrenci Numarası      : 25905017
+Bölüm                 : Yazılım Geliştirme
+
+GitHub Kullanıcı Adı  : ardayenener33-prog
+GitHub Repository Adı : 25905017_MehmetArdaYenener_VehicleRentalSystem
+GitHub Bağlantısı     : https://github.com/ardayenener33-prog/25905017_MehmetArdaYenener_VehicleRentalSystem
+Görünürlük            : PRIVATE (Gizli)
+Eklenen Collaborator  : tohid.yousefi
