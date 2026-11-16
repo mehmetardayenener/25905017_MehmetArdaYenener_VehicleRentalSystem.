@@ -40,14 +40,14 @@ namespace VehicleRentalSystem.Forms
             {
                 Dock = DockStyle.Top,
                 Height = 60,
-                BackColor = Color.White,
+                BackColor = UiTheme.HeaderBg,
                 Padding = new Padding(22, 14, 22, 10)
             };
             Label lblTitle = new Label
             {
                 Text = "👤  Müşteri Yönetimi — Müşteri Kayıt, Güncelleme ve Silme",
                 Font = UiTheme.TitleFont,
-                ForeColor = UiTheme.TextDark,
+                ForeColor = UiTheme.TextLight,
                 AutoSize = true,
                 Location = new Point(22, 14)
             };
@@ -64,9 +64,10 @@ namespace VehicleRentalSystem.Forms
             {
                 Dock = DockStyle.Top,
                 Height = 165,
-                BackColor = Color.White,
+                BackColor = UiTheme.CardBg,
                 Padding = new Padding(18)
             };
+            UiTheme.AttachCardBorder(formCard, UiTheme.PrimaryBlue);
 
             Label lblFormHeader = new Label
             {
@@ -83,25 +84,47 @@ namespace VehicleRentalSystem.Forms
                 Text = "Seçili Müşteri: Yok (Yeni Kayıt Modu)",
                 Font = new Font("Segoe UI", 9F, FontStyle.Italic),
                 ForeColor = UiTheme.NeutralGray,
-                Location = new Point(510, 14),
+                Location = new Point(560, 14),
                 AutoSize = true
             };
             formCard.Controls.Add(_lblSelectedCustomer);
 
-            AddFieldLabel(formCard, "Adı (Sadece Harf):", 16, 46);
-            _txtFirstName = new TextBox { Location = new Point(16, 68), Width = 175, Font = UiTheme.InputFont };
+            AddFieldLabel(formCard, "Adı (Örn: Ahmet):", 16, 46);
+            _txtFirstName = new TextBox
+            {
+                Location = new Point(16, 68),
+                Width = 175,
+                AutoCompleteMode = AutoCompleteMode.SuggestAppend,
+                AutoCompleteSource = AutoCompleteSource.CustomSource
+            };
+            AutoCompleteStringCollection firstNames = new AutoCompleteStringCollection();
+            firstNames.AddRange(VehicleCatalog.GetCommonFirstNames());
+            _txtFirstName.AutoCompleteCustomSource = firstNames;
+            UiTheme.StyleInputControl(_txtFirstName);
             formCard.Controls.Add(_txtFirstName);
 
-            AddFieldLabel(formCard, "Soyadı (Sadece Harf):", 211, 46);
-            _txtLastName = new TextBox { Location = new Point(211, 68), Width = 175, Font = UiTheme.InputFont };
+            AddFieldLabel(formCard, "Soyadı (Örn: Yılmaz):", 211, 46);
+            _txtLastName = new TextBox
+            {
+                Location = new Point(211, 68),
+                Width = 175,
+                AutoCompleteMode = AutoCompleteMode.SuggestAppend,
+                AutoCompleteSource = AutoCompleteSource.CustomSource
+            };
+            AutoCompleteStringCollection lastNames = new AutoCompleteStringCollection();
+            lastNames.AddRange(VehicleCatalog.GetCommonLastNames());
+            _txtLastName.AutoCompleteCustomSource = lastNames;
+            UiTheme.StyleInputControl(_txtLastName);
             formCard.Controls.Add(_txtLastName);
 
             AddFieldLabel(formCard, "Telefon (05XX XXX XX XX):", 406, 46);
-            _txtPhone = new TextBox { Location = new Point(406, 68), Width = 185, Font = UiTheme.InputFont };
+            _txtPhone = new TextBox { Location = new Point(406, 68), Width = 185 };
+            UiTheme.StyleInputControl(_txtPhone);
             formCard.Controls.Add(_txtPhone);
 
             AddFieldLabel(formCard, "Ehliyet No (Örn: TR-341092):", 611, 46);
-            _txtLicenseNo = new TextBox { Location = new Point(611, 68), Width = 185, Font = UiTheme.InputFont };
+            _txtLicenseNo = new TextBox { Location = new Point(611, 68), Width = 185 };
+            UiTheme.StyleInputControl(_txtLicenseNo);
             formCard.Controls.Add(_txtLicenseNo);
 
             Button btnAdd = UiTheme.CreateActionButton("➕ Müşteri Ekle", UiTheme.SuccessGreen, 145, 36);
@@ -109,7 +132,7 @@ namespace VehicleRentalSystem.Forms
             btnAdd.Click += BtnAdd_Click;
             formCard.Controls.Add(btnAdd);
 
-            Button btnUpdate = UiTheme.CreateActionButton("✏️ Güncelle", UiTheme.PrimaryBlue, 145, 36);
+            Button btnUpdate = UiTheme.CreateActionButton("✏️ Güncelle", UiTheme.ActionBlue, 145, 36);
             btnUpdate.Location = new Point(172, 112);
             btnUpdate.Click += BtnUpdate_Click;
             formCard.Controls.Add(btnUpdate);
@@ -119,7 +142,7 @@ namespace VehicleRentalSystem.Forms
             btnDelete.Click += BtnDelete_Click;
             formCard.Controls.Add(btnDelete);
 
-            Button btnClear = UiTheme.CreateActionButton("🔄 Formu Temizle", UiTheme.NeutralGray, 145, 36);
+            Button btnClear = UiTheme.CreateActionButton("🔄 Formu Temizle", Color.FromArgb(71, 85, 105), 145, 36);
             btnClear.Location = new Point(484, 112);
             btnClear.Click += (s, e) => ClearForm();
             formCard.Controls.Add(btnClear);
@@ -128,15 +151,16 @@ namespace VehicleRentalSystem.Forms
             Panel gridCard = new Panel
             {
                 Dock = DockStyle.Fill,
-                BackColor = Color.White,
+                BackColor = UiTheme.CardBg,
                 Padding = new Padding(16)
             };
+            UiTheme.AttachCardBorder(gridCard, UiTheme.SuccessGreen);
 
             Label lblGridTitle = new Label
             {
                 Text = "📋  Kayıtlı Müşteriler Listesi (İşlem yapmak istediğiniz müşteriye tıklayınız)",
                 Font = UiTheme.SectionFont,
-                ForeColor = UiTheme.TextDark,
+                ForeColor = UiTheme.PrimaryBlue,
                 Dock = DockStyle.Top,
                 Height = 30
             };

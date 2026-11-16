@@ -55,8 +55,10 @@ Projede iş mantığı (`Models/` ve `Services/`) ile arayüz kodları (`Forms/`
     * **Otomobil (`Car`):** Standart `Günlük Ücret × Gün` (7 gün ve üzeri kiralamalarda **%10 uzun dönem indirimi**).
     * **SUV (`Suv`):** 4x4 arazi araçlarında **+%10 arazi güvence payı** eklenir.
     * **Ticari Araç (`CommercialVehicle`):** Ağır yük ve ticari kasko payı olarak **+%15 ek tarife** uygulanır.
-* 🔹 **Kapsülleme (Encapsulation):**
-  * Sınıflardaki hiçbir alan `public` değildir (`private` tanımlanmıştır). Tüm veriler kontrollü `Property` (`get`/`set`) yapılarıyla korunur; geçersiz plaka, negatif ücret, rakam içeren müşteri adı veya geçersiz telefon numarası doğrudan `set` bloğunda reddedilir.
+* 🔹 **Kapsülleme (Encapsulation) ve Akıllı Katalog / İsim Doğrulaması (`VehicleCatalog` & `Customer`):**
+  * Sınıflardaki hiçbir alan `public` değildir (`private` tanımlanmıştır). Tüm veriler kontrollü `Property` (`get`/`set`) yapılarıyla korunur.
+  * **`VehicleCatalog` Sınıfı (55 Dünya Markası & 450+ Gerçek Model):** Yurt içi ve yurt dışındaki (`Alfa Romeo`, `Aston Martin`, `Audi`, `Bentley`, `BMW`, `Bugatti`, `BYD`, `Cadillac`, `Chevrolet`, `Citroen`, `Dodge`, `Ferrari`, `Ford`, `Honda`, `Hyundai`, `Jaguar`, `Jeep`, `Kia`, `Lamborghini`, `Land Rover`, `Lexus`, `Maserati`, `Mazda`, `McLaren`, `Mercedes-Benz`, `Mini`, `Nissan`, `Opel`, `Peugeot`, `Porsche`, `Renault`, `Rolls-Royce`, `Skoda`, `Subaru`, `Tesla`, `Togg`, `Toyota`, `Volkswagen`, `Volvo` vb.) 55 resmi araç markasını ve her markaya ait gerçek modelleri tutar. Marka alanına `ci` yazıldığında otomatik olarak `Citroen` tamamlanır ve yan kutuda yalnızca gerçek `Citroen` modelleri listelenir. Rastgele veya tanımsız marka/model girişleri (`asdfg`, `qwert123` vb.) doğrudan `Property set` katmanında reddedilir.
+  * **Müşteri Ad/Soyad Fonetik Doğrulaması ve Otomatik Öneri:** Müşteri Ad ve Soyad alanlarında otomatik tamamlama (`AutoComplete`) bulunur; ayrıca Türkçe ünlü/ünsüz dengesi, ardışık sessiz harf sınırı ve klavye dizilimi (`asdfg`, `qwert`, `trklm` vb.) kontrolü yapılarak rastgele isim/soyisim girişi kesin olarak engellenir.
 
 ---
 
@@ -80,6 +82,7 @@ Projede iş mantığı (`Models/` ve `Services/`) ile arayüz kodları (`Forms/`
 │       │   └── UiTheme.cs                      # Ortak görsel tema ve tablo stili
 │       ├── Models/
 │       │   ├── IRentable.cs                    # Kiralanabilir nesne arayüzü (Interface)
+│       │   ├── VehicleCatalog.cs               # 26 resmi marka ve 200+ gerçek model katalogu
 │       │   ├── Vehicle.cs                      # Soyut temel araç sınıfı (Abstract Class)
 │       │   ├── Car.cs                          # Otomobil alt sınıfı (Inheritance & Override)
 │       │   ├── Suv.cs                          # SUV alt sınıfı (Inheritance & Override)
@@ -154,8 +157,8 @@ Sistemde zaten kayıtlı olan bir plaka (Örn: `34 ABC 101`) tekrar eklenmeye ç
 
 ![Plaka Tekrarı Hatası](screenshots/03_validation_duplicate_plate.png)
 
-### 🛡️ Doğrulama Kalkanı 2: Hatalı / Anlamsız Araç Verisi Engeli
-Kullanıcı plaka il kodunu `01-81` dışında girerse (`99 XYZ 999`), markaya sadece rakam yazarsa (`12345`) veya günlük ücrete negatif/sıfır değer girerse (`-500`) kapsülleme katmanı işlemi durdurur:
+### 🛡️ Doğrulama Kalkanı 2: Rastgele / Tanımsız Marka ve Model Girişi Engeli (`VehicleCatalog`)
+Kullanıcı Marka kutusuna `ci` yazdığında otomatik olarak **`Citroen`** önerilir ve Model kutusunda sadece gerçek Citroen modelleri (`C3`, `C4`, `C4 X`, `C5 Aircross` vb.) açılır. Eğer kullanıcı katalogda bulunmayan rastgele bir marka (`asdfg_rastgele`), model (`qwert123`) veya negatif ücret (`-500`) yazarsa kapsülleme katmanı işlemi anında durdurur:
 
 ![Geçersiz Araç Girdisi Hatası](screenshots/04_validation_invalid_vehicle_input.png)
 
@@ -170,8 +173,8 @@ Sol menüden **`3. Müşteri Yönetimi`** seçildiğinde müşteri kayıtları y
 
 ![Müşteri Yönetimi Ekranı](screenshots/05_customer_management.png)
 
-### 🛡️ Doğrulama Kalkanı 3: Hatalı Müşteri Adı, Boş Alan ve Geçersiz Telefon Engeli
-Müşteri adına rakam/sembol yazıldığında (`Ahmet123`), zorunlu alanlar boş bırakıldığında veya geçersiz telefon numarası (`12345`) girildiğinde sistem uyarı verir ve hatalı kayda izin vermez:
+### 🛡️ Doğrulama Kalkanı 3: Rastgele Müşteri Adı / Soyadı (`asdfg`, `trklm`), Boş Alan ve Geçersiz Telefon Engeli
+Müşteri adına veya soyadına rastgele harf dizileri (`asdfg`, `trklm`), rakam/sembol yazıldığında, zorunlu alanlar boş bırakıldığında veya geçersiz telefon numarası (`12345`) girildiğinde sistem uyarı verir ve hatalı kayda izin vermez:
 
 ![Müşteri Doğrulama Hatası](screenshots/06_validation_customer_input.png)
 

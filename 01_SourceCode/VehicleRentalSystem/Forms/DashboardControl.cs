@@ -45,20 +45,20 @@ namespace VehicleRentalSystem.Forms
                 Dock = DockStyle.Top,
                 Height = 64,
                 Padding = new Padding(22, 12, 22, 8),
-                BackColor = Color.White
+                BackColor = UiTheme.HeaderBg
             };
 
             Label lblTitle = new Label
             {
                 Text = "📊  Ana Sayfa — Sistem Özeti (Dashboard)",
                 Font = UiTheme.TitleFont,
-                ForeColor = UiTheme.TextDark,
+                ForeColor = UiTheme.TextLight,
                 AutoSize = true,
                 Location = new Point(22, 16)
             };
             headerPanel.Controls.Add(lblTitle);
 
-            Button btnQuickRent = UiTheme.CreateActionButton("+ Yeni Kiralama", UiTheme.PrimaryBlue, 145, 36);
+            Button btnQuickRent = UiTheme.CreateActionButton("+ Yeni Kiralama", UiTheme.ActionBlue, 145, 36);
             btnQuickRent.Location = new Point(620, 14);
             btnQuickRent.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnQuickRent.Click += (s, e) => _navigateToModule(3);
@@ -89,12 +89,12 @@ namespace VehicleRentalSystem.Forms
             for (int i = 0; i < 6; i++)
                 cardsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 16.66F));
 
-            cardsGrid.Controls.Add(CreateStatCard("TOPLAM ARAÇ", out _lblTotalVehicles, Color.FromArgb(37, 99, 235), "Filodaki tüm araçlar"), 0, 0);
-            cardsGrid.Controls.Add(CreateStatCard("MÜSAİT ARAÇ", out _lblAvailableVehicles, Color.FromArgb(22, 163, 74), "Kiralanabilir durumda"), 1, 0);
-            cardsGrid.Controls.Add(CreateStatCard("KİRADAKİ ARAÇ", out _lblRentedVehicles, Color.FromArgb(220, 38, 38), "Şu an müşteride"), 2, 0);
-            cardsGrid.Controls.Add(CreateStatCard("TOPLAM MÜŞTERİ", out _lblTotalCustomers, Color.FromArgb(124, 58, 237), "Kayıtlı müşteri sayısı"), 3, 0);
-            cardsGrid.Controls.Add(CreateStatCard("AKTİF KİRALAMA", out _lblActiveRentals, Color.FromArgb(217, 119, 6), "Devam eden sözleşme"), 4, 0);
-            cardsGrid.Controls.Add(CreateStatCard("TOPLAM CİRO", out _lblTotalRevenue, Color.FromArgb(13, 148, 136), "Kiralama gelir toplamı"), 5, 0);
+            cardsGrid.Controls.Add(CreateStatCard("TOPLAM ARAÇ", out _lblTotalVehicles, Color.FromArgb(56, 189, 248), "Filodaki tüm araçlar"), 0, 0);
+            cardsGrid.Controls.Add(CreateStatCard("MÜSAİT ARAÇ", out _lblAvailableVehicles, Color.FromArgb(52, 211, 153), "Kiralanabilir durumda"), 1, 0);
+            cardsGrid.Controls.Add(CreateStatCard("KİRADAKİ ARAÇ", out _lblRentedVehicles, Color.FromArgb(248, 113, 113), "Şu an müşteride"), 2, 0);
+            cardsGrid.Controls.Add(CreateStatCard("TOPLAM MÜŞTERİ", out _lblTotalCustomers, Color.FromArgb(167, 139, 250), "Kayıtlı müşteri sayısı"), 3, 0);
+            cardsGrid.Controls.Add(CreateStatCard("AKTİF KİRALAMA", out _lblActiveRentals, Color.FromArgb(251, 191, 36), "Devam eden sözleşme"), 4, 0);
+            cardsGrid.Controls.Add(CreateStatCard("TOPLAM CİRO", out _lblTotalRevenue, Color.FromArgb(45, 212, 191), "Kiralama gelir toplamı"), 5, 0);
 
             // Alt Tablolar (Sol: Aktif ve Son Kiralamalar, Sağ: Müsait Araç Filosu)
             TableLayoutPanel tablesGrid = new TableLayoutPanel
@@ -111,28 +111,33 @@ namespace VehicleRentalSystem.Forms
             Panel leftCard = new Panel
             {
                 Dock = DockStyle.Fill,
-                BackColor = Color.White,
+                BackColor = UiTheme.CardBg,
                 Margin = new Padding(0, 0, 8, 0),
                 Padding = new Padding(14)
             };
+            UiTheme.AttachCardBorder(leftCard, UiTheme.PrimaryBlue);
             Label lblLeftTitle = new Label
             {
                 Text = "📋  Güncel Kiralama Hareketleri",
                 Font = UiTheme.SectionFont,
-                ForeColor = UiTheme.TextDark,
+                ForeColor = UiTheme.PrimaryBlue,
                 Dock = DockStyle.Top,
                 Height = 30
             };
             _dgvRecentRentals = new DataGridView { Dock = DockStyle.Fill };
             UiTheme.StyleDataGridView(_dgvRecentRentals);
             _dgvRecentRentals.Columns.Add("Id", "No");
-            _dgvRecentRentals.Columns["Id"].FillWeight = 35;
+            _dgvRecentRentals.Columns["Id"].FillWeight = 42;
             _dgvRecentRentals.Columns.Add("Customer", "Müşteri");
+            _dgvRecentRentals.Columns["Customer"].FillWeight = 90;
             _dgvRecentRentals.Columns.Add("Vehicle", "Plaka / Araç");
-            _dgvRecentRentals.Columns.Add("Days", "Gün");
-            _dgvRecentRentals.Columns["Days"].FillWeight = 42;
-            _dgvRecentRentals.Columns.Add("Total", "Toplam Ücret");
+            _dgvRecentRentals.Columns["Vehicle"].FillWeight = 115;
+            _dgvRecentRentals.Columns.Add("Days", "Süre");
+            _dgvRecentRentals.Columns["Days"].FillWeight = 52;
+            _dgvRecentRentals.Columns.Add("Total", "Tutar");
+            _dgvRecentRentals.Columns["Total"].FillWeight = 78;
             _dgvRecentRentals.Columns.Add("Status", "Durum");
+            _dgvRecentRentals.Columns["Status"].FillWeight = 95;
             leftCard.Controls.Add(_dgvRecentRentals);
             leftCard.Controls.Add(lblLeftTitle);
 
@@ -140,24 +145,29 @@ namespace VehicleRentalSystem.Forms
             Panel rightCard = new Panel
             {
                 Dock = DockStyle.Fill,
-                BackColor = Color.White,
+                BackColor = UiTheme.CardBg,
                 Margin = new Padding(8, 0, 0, 0),
                 Padding = new Padding(14)
             };
+            UiTheme.AttachCardBorder(rightCard, UiTheme.SuccessGreen);
             Label lblRightTitle = new Label
             {
                 Text = "🚗  Müsait Araç Filosu (Kiralanabilir)",
                 Font = UiTheme.SectionFont,
-                ForeColor = UiTheme.TextDark,
+                ForeColor = UiTheme.PrimaryBlue,
                 Dock = DockStyle.Top,
                 Height = 30
             };
             _dgvAvailableFleet = new DataGridView { Dock = DockStyle.Fill };
             UiTheme.StyleDataGridView(_dgvAvailableFleet);
             _dgvAvailableFleet.Columns.Add("Plate", "Plaka");
+            _dgvAvailableFleet.Columns["Plate"].FillWeight = 82;
             _dgvAvailableFleet.Columns.Add("BrandModel", "Marka / Model");
+            _dgvAvailableFleet.Columns["BrandModel"].FillWeight = 120;
             _dgvAvailableFleet.Columns.Add("Type", "Kategori");
-            _dgvAvailableFleet.Columns.Add("Rate", "Günlük Ücret");
+            _dgvAvailableFleet.Columns["Type"].FillWeight = 78;
+            _dgvAvailableFleet.Columns.Add("Rate", "Ücret/Gün");
+            _dgvAvailableFleet.Columns["Rate"].FillWeight = 78;
             rightCard.Controls.Add(_dgvAvailableFleet);
             rightCard.Controls.Add(lblRightTitle);
 
@@ -176,7 +186,7 @@ namespace VehicleRentalSystem.Forms
             Panel card = new Panel
             {
                 Dock = DockStyle.Fill,
-                BackColor = Color.White,
+                BackColor = UiTheme.CardBg,
                 Margin = new Padding(5),
                 Padding = new Padding(12, 10, 12, 10)
             };
@@ -192,7 +202,7 @@ namespace VehicleRentalSystem.Forms
             {
                 Text = title,
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
-                ForeColor = UiTheme.NeutralGray,
+                ForeColor = Color.FromArgb(203, 213, 225),
                 Location = new Point(12, 12),
                 AutoSize = true
             };
@@ -210,7 +220,7 @@ namespace VehicleRentalSystem.Forms
             {
                 Text = subtitle,
                 Font = new Font("Segoe UI", 8F, FontStyle.Regular),
-                ForeColor = Color.FromArgb(148, 163, 184),
+                ForeColor = UiTheme.NeutralGray,
                 Location = new Point(12, 74),
                 AutoSize = true
             };
@@ -219,6 +229,7 @@ namespace VehicleRentalSystem.Forms
             card.Controls.Add(lblHead);
             card.Controls.Add(valueLabel);
             card.Controls.Add(lblSub);
+            UiTheme.AttachCardBorder(card);
             return card;
         }
 

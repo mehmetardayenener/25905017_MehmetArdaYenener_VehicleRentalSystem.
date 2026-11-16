@@ -65,9 +65,9 @@ namespace VehicleRentalSystem.Forms
 
             Label lblSub = new Label
             {
-                Text = "BGY203 • OOP Dönem Projesi",
+                Text = "BGY203 • OOP Kurumsal Sürüm",
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Regular),
-                ForeColor = Color.FromArgb(148, 163, 184),
+                ForeColor = Color.FromArgb(56, 189, 248),
                 Location = new Point(18, 68),
                 AutoSize = true
             };
@@ -78,15 +78,15 @@ namespace VehicleRentalSystem.Forms
             Panel footerPanel = new Panel
             {
                 Dock = DockStyle.Bottom,
-                Height = 76,
-                BackColor = Color.FromArgb(10, 15, 29),
+                Height = 82,
+                BackColor = Color.FromArgb(7, 11, 22),
                 Padding = new Padding(14)
             };
             Label lblStudent = new Label
             {
                 Text = "Geliştirici:\nMehmet Arda Yenener\nÖğrenci No: 25905017",
-                Font = new Font("Segoe UI", 8.5F, FontStyle.Regular),
-                ForeColor = Color.FromArgb(148, 163, 184),
+                Font = new Font("Segoe UI", 8.8F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(203, 213, 225),
                 Location = new Point(14, 12),
                 AutoSize = true
             };
@@ -127,6 +127,17 @@ namespace VehicleRentalSystem.Forms
                     Cursor = Cursors.Hand
                 };
                 navBtn.FlatAppearance.BorderSize = 0;
+                navBtn.Paint += (s, e) =>
+                {
+                    Button b = (Button)s;
+                    if (b.BackColor == UiTheme.SidebarActive)
+                    {
+                        using (SolidBrush barBrush = new SolidBrush(Color.FromArgb(56, 189, 248)))
+                        {
+                            e.Graphics.FillRectangle(barBrush, 0, 0, 5, b.Height);
+                        }
+                    }
+                };
                 navBtn.Click += (s, e) => ShowModule(moduleIndex);
                 sidebar.Controls.Add(navBtn);
                 _navButtons.Add(navBtn);

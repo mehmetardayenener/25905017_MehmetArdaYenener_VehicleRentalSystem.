@@ -73,6 +73,7 @@
     <Compile Include="Models\Rental.cs" />
     <Compile Include="Models\Suv.cs" />
     <Compile Include="Models\Vehicle.cs" />
+    <Compile Include="Models\VehicleCatalog.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\RentalManager.cs" />

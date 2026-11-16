@@ -65,7 +65,8 @@ namespace VehicleRentalSystem.Models
         }
 
         /// <summary>
-        /// Araç Markası. En az 2 karakter olmalı ve yalnızca sayı/sembolden oluşmamalıdır.
+        /// Araç Markası. Yalnızca VehicleCatalog içindeki gerçek araç markalarını kabul eder.
+        /// Rastgele/anlamsız metin girişlerini ("asdf", "deneme" vb.) kesin olarak reddeder.
         /// </summary>
         public string Brand
         {
@@ -75,23 +76,20 @@ namespace VehicleRentalSystem.Models
                 if (string.IsNullOrWhiteSpace(value))
                     throw new ArgumentException("Araç markası boş bırakılamaz!");
 
-                string clean = value.Trim();
-                if (clean.Length < 2 || clean.Length > 40)
-                    throw new ArgumentException("Araç markası 2 ile 40 karakter arasında olmalıdır!");
-
-                // En az 2 harf içermeli ve anlamsız semboller barındırmamalıdır
-                int letterCount = clean.Count(char.IsLetter);
-                if (letterCount < 2 || !Regex.IsMatch(clean, @"^[a-zA-ZğüşıöçĞÜŞİÖÇ0-9\s\-]+$"))
+                string canonicalBrand;
+                if (!VehicleCatalog.TryGetCanonicalBrand(value, out canonicalBrand))
                 {
-                    throw new ArgumentException("Geçersiz araç markası! Marka anlamlı harflerden oluşmalıdır (Örn: Toyota, Renault, Ford).");
+                    throw new ArgumentException(string.Format(
+                        "Geçersiz araç markası: '{0}'! Rastgele veya tanımsız marka girilemez. Lütfen listeden gerçek bir araç markası seçiniz (Örn: Citroen, Toyota, Renault, Ford, Peugeot).",
+                        value.Trim()));
                 }
 
-                _brand = clean;
+                _brand = canonicalBrand;
             }
         }
 
         /// <summary>
-        /// Araç Modeli. Boş olamaz, yalnızca sembolden oluşamaz (Örn: Corolla, 3008, i20, Focus).
+        /// Araç Modeli. Seçilen markaya ait gerçek bir model olup olmadığını VehicleCatalog üzerinden denetler.
         /// </summary>
         public string Model
         {
@@ -101,22 +99,20 @@ namespace VehicleRentalSystem.Models
                 if (string.IsNullOrWhiteSpace(value))
                     throw new ArgumentException("Araç modeli boş bırakılamaz!");
 
-                string clean = value.Trim();
-                if (clean.Length < 2 || clean.Length > 40)
-                    throw new ArgumentException("Araç modeli en az 2, en fazla 40 karakter olmalıdır!");
+                if (string.IsNullOrWhiteSpace(_brand))
+                    throw new ArgumentException("Model doğrulaması için önce geçerli bir araç markası seçilmelidir!");
 
-                if (!clean.Any(char.IsLetterOrDigit) || !Regex.IsMatch(clean, @"^[a-zA-ZğüşıöçĞÜŞİÖÇ0-9\s\-\.]+$"))
+                string canonicalModel;
+                if (!VehicleCatalog.TryGetCanonicalModel(_brand, value, out canonicalModel))
                 {
-                    throw new ArgumentException("Geçersiz araç modeli! Model yalnızca harf/rakam içermeli ve özel sembol barındırmamalıdır (Örn: Corolla, 3008, Focus).");
+                    string[] validModels = VehicleCatalog.GetModelsForBrand(_brand);
+                    string sampleModels = string.Join(", ", validModels.Take(5));
+                    throw new ArgumentException(string.Format(
+                        "Geçersiz araç modeli: '{0}'! '{1}' markasına ait böyle bir model bulunmamaktadır. Geçerli '{1}' modellerinden birini seçiniz (Örn: {2}).",
+                        value.Trim(), _brand, sampleModels));
                 }
 
-                // Aynı karakterin anlamsızca tekrarını engelle (Örn: "11111" veya "aaaaa")
-                if (clean.Distinct().Count() < 2)
-                {
-                    throw new ArgumentException("Lütfen gerçekçi ve geçerli bir araç modeli giriniz (Örn: Corolla, 3008, Clio)!");
-                }
-
-                _model = clean;
+                _model = canonicalModel;
             }
         }
 

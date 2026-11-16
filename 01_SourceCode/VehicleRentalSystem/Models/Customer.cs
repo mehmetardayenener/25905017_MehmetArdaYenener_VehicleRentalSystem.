@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -6,7 +7,8 @@ namespace VehicleRentalSystem.Models
 {
     /// <summary>
     /// KAPSÜLLEME (Encapsulation):
-    /// Müşteri bilgilerini ve sıkı girdi doğrulamalarını içeren sınıf.
+    /// Müşteri bilgilerini ve sıkı Türkçe fonetik / karakter doğrulamalarını içeren sınıf.
+    /// Rastgele harf dizilerini ("asdfg", "qwert", "xxyyzz", "trklm" vb.) kesin olarak reddeder.
     /// </summary>
     public class Customer
     {
@@ -15,6 +17,8 @@ namespace VehicleRentalSystem.Models
         private string _lastName;
         private string _phone;
         private string _licenseNumber;
+
+        private static readonly string Vowels = "aeıioöuüAEIİOÖUÜ";
 
         public int Id
         {
@@ -28,7 +32,68 @@ namespace VehicleRentalSystem.Models
         }
 
         /// <summary>
-        /// Müşteri Adı. Sadece harf ve boşluk içerebilir, rakam veya sembol kabul etmez.
+        /// Girilen ad veya soyadın gerçek bir insan ismine uygun olup olmadığını (sesli/sessiz harf dengesi,
+        /// ardışık sessiz/sesli sınırı ve klavye dizilimi kontrolü ile) denetler.
+        /// </summary>
+        private static void ValidateHumanName(string clean, string fieldLabel)
+        {
+            if (clean.Length < 2 || clean.Length > 35)
+                throw new ArgumentException(string.Format("Müşteri {0} 2 ile 35 karakter arasında olmalıdır!", fieldLabel));
+
+            if (!Regex.IsMatch(clean, @"^[a-zA-ZğüşıöçĞÜŞİÖÇ\s]+$"))
+                throw new ArgumentException(string.Format("Geçersiz müşteri {0}! Bu alanda rakam veya özel sembol kullanılamaz.", fieldLabel));
+
+            // Yaygın rastgele klavye tuşlamalarını ve anlamsız kelimeleri engelle
+            if (Regex.IsMatch(clean, @"(?i)(asdf|qwer|zxcv|hjkl|bnm|tyui|ghjk|dfgh|cvbn|fghj|rtyu|vbnm|deneme|test|random|isim|soyisim|abc|xyz)"))
+                throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Rastgele klavye tuşlamaları veya test kelimeleri kabul edilmez. Lütfen gerçek bir {0} giriniz (Örn: Ahmet, Zeynep, Yılmaz, Kaya).", fieldLabel, clean));
+
+            string[] words = clean.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (string word in words)
+            {
+                if (word.Length < 2)
+                    throw new ArgumentException(string.Format("Müşteri {0} tek harften oluşamaz!", fieldLabel));
+
+                // Aynı harfin arka arkaya 2'den fazla veya kelimenin tamamında aşırı tekrarını engelle ("aaab", "mmmm")
+                if (Regex.IsMatch(word, @"(?i)([a-zğüşıöç])\1"))
+                    throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Aynı harfin ardışık tekrarı kabul edilmez.", fieldLabel, word));
+
+                // Türkçe ve dünya isimlerinde nadir/imkansız karakter kombinasyonlarını denetle (w, x, q kontrolü)
+                if (Regex.IsMatch(word, @"(?i)[qwx]"))
+                    throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Lütfen geçerli Türkçe karakterlerle gerçek bir {0} giriniz.", fieldLabel, word));
+
+                int vowelCount = 0;
+                int consecutiveVowels = 0;
+                int consecutiveConsonants = 0;
+
+                foreach (char ch in word)
+                {
+                    if (Vowels.IndexOf(ch) >= 0)
+                    {
+                        vowelCount++;
+                        consecutiveVowels++;
+                        consecutiveConsonants = 0;
+                        if (consecutiveVowels > 2)
+                            throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Yan yana 2'den fazla sesli harf gelemez.", fieldLabel, word));
+                    }
+                    else if (char.IsLetter(ch))
+                    {
+                        consecutiveConsonants++;
+                        consecutiveVowels = 0;
+                        // Türkçede kelime başında 2 sessiz ("tr...", "kr..." hariç) veya kelime içinde 3'ten fazla sessiz yan yana gelemez
+                        if (consecutiveConsonants > 3 || (word.IndexOf(ch) == 1 && consecutiveConsonants == 2))
+                            throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Rastgele harf dizisi tespit edildi (hece yapısı geçersiz).", fieldLabel, word));
+                    }
+                }
+
+                // Sesli harf oranı en az %25, en fazla %75 olmalıdır
+                double vowelRatio = (double)vowelCount / word.Length;
+                if (vowelCount == 0 || vowelRatio < 0.25 || vowelRatio > 0.75)
+                    throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Lütfen gerçek ve anlamlı bir {0} giriniz.", fieldLabel, word));
+            }
+        }
+
+        /// <summary>
+        /// Müşteri Adı. Sadece gerçekçi insan adlarını kabul eder, rastgele harf dizilerini reddeder.
         /// </summary>
         public string FirstName
         {
@@ -39,22 +104,15 @@ namespace VehicleRentalSystem.Models
                     throw new ArgumentException("Müşteri adı boş bırakılamaz!");
 
                 string clean = Regex.Replace(value.Trim(), @"\s+", " ");
-                if (clean.Length < 2 || clean.Length > 40)
-                    throw new ArgumentException("Müşteri adı 2 ile 40 karakter arasında olmalıdır!");
+                ValidateHumanName(clean, "adı");
 
-                if (!Regex.IsMatch(clean, @"^[a-zA-ZğüşıöçĞÜŞİÖÇ\s]+$"))
-                    throw new ArgumentException("Geçersiz müşteri adı! Ad alanında rakam veya özel sembol kullanılamaz.");
-
-                // Aynı harfin anlamsızca tekrar edilmesini engelle (Örn: "aaaa" veya "xxxx")
-                if (clean.Distinct().Count() < 2)
-                    throw new ArgumentException("Lütfen geçerli ve anlamlı bir müşteri adı giriniz!");
-
-                _firstName = clean;
+                CultureInfo trCulture = new CultureInfo("tr-TR");
+                _firstName = trCulture.TextInfo.ToTitleCase(clean.ToLower(trCulture));
             }
         }
 
         /// <summary>
-        /// Müşteri Soyadı. Sadece harf içerebilir, rakam veya sembol kabul etmez.
+        /// Müşteri Soyadı. Sadece gerçekçi soyadlarını kabul eder, rastgele harf dizilerini reddeder.
         /// </summary>
         public string LastName
         {
@@ -65,16 +123,9 @@ namespace VehicleRentalSystem.Models
                     throw new ArgumentException("Müşteri soyadı boş bırakılamaz!");
 
                 string clean = Regex.Replace(value.Trim(), @"\s+", " ");
-                if (clean.Length < 2 || clean.Length > 40)
-                    throw new ArgumentException("Müşteri soyadı 2 ile 40 karakter arasında olmalıdır!");
+                ValidateHumanName(clean, "soyadı");
 
-                if (!Regex.IsMatch(clean, @"^[a-zA-ZğüşıöçĞÜŞİÖÇ\s]+$"))
-                    throw new ArgumentException("Geçersiz müşteri soyadı! Soyad alanında rakam veya özel sembol kullanılamaz.");
-
-                if (clean.Distinct().Count() < 2)
-                    throw new ArgumentException("Lütfen geçerli ve anlamlı bir müşteri soyadı giriniz!");
-
-                _lastName = clean.ToUpperInvariant();
+                _lastName = clean.ToUpper(new CultureInfo("tr-TR"));
             }
         }
 
@@ -89,7 +140,6 @@ namespace VehicleRentalSystem.Models
                 if (string.IsNullOrWhiteSpace(value))
                     throw new ArgumentException("Telefon numarası boş bırakılamaz!");
 
-                // Boşluk, tire ve parantezleri temizle
                 string digitsOnly = Regex.Replace(value, @"[\s\-\(\)]", "");
 
                 if (!Regex.IsMatch(digitsOnly, @"^0?5\d{9}$"))
@@ -100,7 +150,6 @@ namespace VehicleRentalSystem.Models
                 if (digitsOnly.Length == 10)
                     digitsOnly = "0" + digitsOnly;
 
-                // Okunabilir biçimde formatla: 05XX XXX XX XX
                 _phone = string.Format("{0} {1} {2} {3}",
                     digitsOnly.Substring(0, 4),
                     digitsOnly.Substring(4, 3),

@@ -303,12 +303,12 @@ namespace VehicleRentalSystem.Services
         private void SeedInitialData()
         {
             // Örnek Araçlar (Otomobil, SUV ve Ticari Araç — Kalıtım & Polimorfizm çeşitliliği)
-            AddVehicle("Otomobil", "34 ABC 101", "Toyota", "Corolla", 2024, 1500m, 4, "Otomatik", false);
+            AddVehicle("Otomobil", "34 ABC 101", "Citroen", "C4 X", 2024, 1550m, 4, "Otomatik", false);
             AddVehicle("Otomobil", "06 BGY 203", "Renault", "Megane", 2023, 1350m, 4, "Otomatik", false);
             AddVehicle("SUV / Arazi", "50 KAP 050", "Peugeot", "3008", 2025, 2200m, 5, "Otomatik", true);
             AddVehicle("SUV / Arazi", "35 EGE 404", "Dacia", "Duster", 2023, 1800m, 5, "Manuel", true);
             AddVehicle("Ticari Araç", "38 KYS 777", "Ford", "Transit Custom", 2022, 2000m, 1800, "Manuel", false);
-            AddVehicle("Otomobil", "07 ANT 999", "Volkswagen", "Passat", 2024, 2100m, 4, "Otomatik", false);
+            AddVehicle("Otomobil", "07 ANT 999", "Toyota", "Corolla", 2024, 1650m, 4, "Otomatik", false);
 
             // Örnek Müşteriler
             AddCustomer("Ahmet", "Yılmaz", "0532 411 22 33", "TR-341092");

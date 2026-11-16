@@ -1,0 +1,13 @@
+C:\Users\arday\.gemini\antigravity\scratch\25905017_MehmetArdaYenener_VehicleRentalSystem\01_SourceCode\VehicleRentalSystem\bin\Release\VehicleRentalSystem.exe.config
+C:\Users\arday\.gemini\antigravity\scratch\25905017_MehmetArdaYenener_VehicleRentalSystem\01_SourceCode\VehicleRentalSystem\bin\Release\VehicleRentalSystem.exe
+C:\Users\arday\.gemini\antigravity\scratch\25905017_MehmetArdaYenener_VehicleRentalSystem\01_SourceCode\VehicleRentalSystem\bin\Release\VehicleRentalSystem.pdb
+C:\Users\arday\.gemini\antigravity\scratch\25905017_MehmetArdaYenener_VehicleRentalSystem\01_SourceCode\VehicleRentalSystem\bin\Release\mscorlib.dll
+C:\Users\arday\.gemini\antigravity\scratch\25905017_MehmetArdaYenener_VehicleRentalSystem\01_SourceCode\VehicleRentalSystem\bin\Release\tr\mscorlib.resources.dll
+C:\Users\arday\.gemini\antigravity\scratch\25905017_MehmetArdaYenener_VehicleRentalSystem\01_SourceCode\VehicleRentalSystem\bin\Release\normidna.nlp
+C:\Users\arday\.gemini\antigravity\scratch\25905017_MehmetArdaYenener_VehicleRentalSystem\01_SourceCode\VehicleRentalSystem\bin\Release\normnfc.nlp
+C:\Users\arday\.gemini\antigravity\scratch\25905017_MehmetArdaYenener_VehicleRentalSystem\01_SourceCode\VehicleRentalSystem\bin\Release\normnfd.nlp
+C:\Users\arday\.gemini\antigravity\scratch\25905017_MehmetArdaYenener_VehicleRentalSystem\01_SourceCode\VehicleRentalSystem\bin\Release\normnfkc.nlp
+C:\Users\arday\.gemini\antigravity\scratch\25905017_MehmetArdaYenener_VehicleRentalSystem\01_SourceCode\VehicleRentalSystem\bin\Release\normnfkd.nlp
+C:\Users\arday\.gemini\antigravity\scratch\25905017_MehmetArdaYenener_VehicleRentalSystem\01_SourceCode\VehicleRentalSystem\obj\Release\VehicleRentalSystem.csprojResolveAssemblyReference.cache
+C:\Users\arday\.gemini\antigravity\scratch\25905017_MehmetArdaYenener_VehicleRentalSystem\01_SourceCode\VehicleRentalSystem\obj\Release\VehicleRentalSystem.exe
+C:\Users\arday\.gemini\antigravity\scratch\25905017_MehmetArdaYenener_VehicleRentalSystem\01_SourceCode\VehicleRentalSystem\obj\Release\VehicleRentalSystem.pdb

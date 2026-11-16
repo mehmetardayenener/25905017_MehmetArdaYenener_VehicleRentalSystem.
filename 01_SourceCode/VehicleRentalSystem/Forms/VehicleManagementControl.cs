@@ -9,7 +9,7 @@ namespace VehicleRentalSystem.Forms
     /// <summary>
     /// MODÜL 2: ARAÇ YÖNETİMİ
     /// Araç ekleme, listeleme, seçilen aracın bilgilerini güncelleme ve silme işlemlerini yürütür.
-    /// Kalıtım alan Car, Suv ve CommercialVehicle alt sınıflarının özel alanlarını dinamik olarak yönetir.
+    /// Marka ve Model alanlarında otomatik tamamlama (AutoComplete) ve VehicleCatalog doğrulaması sunar.
     /// </summary>
     public class VehicleManagementControl : UserControl
     {
@@ -17,8 +17,8 @@ namespace VehicleRentalSystem.Forms
 
         private ComboBox _cmbCategory;
         private TextBox _txtPlate;
-        private TextBox _txtBrand;
-        private TextBox _txtModel;
+        private ComboBox _cmbBrand;
+        private ComboBox _cmbModel;
         private TextBox _txtYear;
         private TextBox _txtDailyRate;
 
@@ -50,14 +50,14 @@ namespace VehicleRentalSystem.Forms
             {
                 Dock = DockStyle.Top,
                 Height = 60,
-                BackColor = Color.White,
+                BackColor = UiTheme.HeaderBg,
                 Padding = new Padding(22, 14, 22, 10)
             };
             Label lblTitle = new Label
             {
-                Text = "🚗  Araç Yönetimi — Filo Kayıt, Güncelleme ve Silme",
+                Text = "🚗  Araç Yönetimi — Akıllı Marka/Model Katalogu, Filo Kayıt ve Güncelleme",
                 Font = UiTheme.TitleFont,
-                ForeColor = UiTheme.TextDark,
+                ForeColor = UiTheme.TextLight,
                 AutoSize = true,
                 Location = new Point(22, 14)
             };
@@ -74,13 +74,14 @@ namespace VehicleRentalSystem.Forms
             {
                 Dock = DockStyle.Top,
                 Height = 205,
-                BackColor = Color.White,
+                BackColor = UiTheme.CardBg,
                 Padding = new Padding(18)
             };
+            UiTheme.AttachCardBorder(formCard, UiTheme.PrimaryBlue);
 
             Label lblFormHeader = new Label
             {
-                Text = "Araç Bilgileri Formu (Tüm alanlar doğrulama korumalıdır)",
+                Text = "Araç Bilgileri Formu (Marka/Model Otomatik Tamamlama ve Katalog Doğrulamalı)",
                 Font = UiTheme.SectionFont,
                 ForeColor = UiTheme.PrimaryBlue,
                 Location = new Point(16, 12),
@@ -93,58 +94,88 @@ namespace VehicleRentalSystem.Forms
                 Text = "Seçili Kayıt: Yok (Yeni Kayıt Modu)",
                 Font = new Font("Segoe UI", 9F, FontStyle.Italic),
                 ForeColor = UiTheme.NeutralGray,
-                Location = new Point(460, 14),
+                Location = new Point(660, 14),
                 AutoSize = true
             };
             formCard.Controls.Add(_lblSelectedInfo);
 
-            // Satır 1: Kategori, Plaka, Marka, Model
+            // Satır 1: Kategori, Plaka, Marka (AutoComplete ComboBox), Model (AutoComplete ComboBox)
             AddFieldLabel(formCard, "Araç Kategorisi:", 16, 44);
             _cmbCategory = new ComboBox
             {
                 Location = new Point(16, 66),
                 Width = 160,
-                Font = UiTheme.InputFont,
                 DropDownStyle = ComboBoxStyle.DropDownList
             };
+            UiTheme.StyleInputControl(_cmbCategory);
             _cmbCategory.Items.AddRange(new object[] { "Otomobil", "SUV / Arazi", "Ticari Araç" });
             _cmbCategory.SelectedIndex = 0;
             _cmbCategory.SelectedIndexChanged += CmbCategory_SelectedIndexChanged;
             formCard.Controls.Add(_cmbCategory);
 
             AddFieldLabel(formCard, "Plaka (Örn: 34 ABC 123):", 196, 44);
-            _txtPlate = new TextBox { Location = new Point(196, 66), Width = 160, Font = UiTheme.InputFont };
+            _txtPlate = new TextBox { Location = new Point(196, 66), Width = 160 };
+            UiTheme.StyleInputControl(_txtPlate);
             formCard.Controls.Add(_txtPlate);
 
-            AddFieldLabel(formCard, "Marka (Örn: Toyota):", 376, 44);
-            _txtBrand = new TextBox { Location = new Point(376, 66), Width = 175, Font = UiTheme.InputFont };
-            formCard.Controls.Add(_txtBrand);
+            AddFieldLabel(formCard, "Marka (Yazın: 'ci' -> Citroen):", 376, 44);
+            _cmbBrand = new ComboBox
+            {
+                Location = new Point(376, 66),
+                Width = 185,
+                DropDownStyle = ComboBoxStyle.DropDown,
+                AutoCompleteMode = AutoCompleteMode.SuggestAppend,
+                AutoCompleteSource = AutoCompleteSource.ListItems
+            };
+            UiTheme.StyleInputControl(_cmbBrand);
+            _cmbBrand.Items.AddRange(VehicleCatalog.GetAllBrands());
+            _cmbBrand.SelectedIndexChanged += (s, e) => PopulateModelsForCurrentBrand();
+            _cmbBrand.TextUpdate += (s, e) => PopulateModelsForCurrentBrand();
+            formCard.Controls.Add(_cmbBrand);
 
-            AddFieldLabel(formCard, "Model (Örn: Corolla):", 571, 44);
-            _txtModel = new TextBox { Location = new Point(571, 66), Width = 175, Font = UiTheme.InputFont };
-            formCard.Controls.Add(_txtModel);
+            AddFieldLabel(formCard, "Model (Markaya Göre Otomatik):", 581, 44);
+            _cmbModel = new ComboBox
+            {
+                Location = new Point(581, 66),
+                Width = 185,
+                DropDownStyle = ComboBoxStyle.DropDown,
+                AutoCompleteMode = AutoCompleteMode.SuggestAppend,
+                AutoCompleteSource = AutoCompleteSource.ListItems
+            };
+            UiTheme.StyleInputControl(_cmbModel);
+            formCard.Controls.Add(_cmbModel);
+
+            // Başlangıçta ilk markayı seç ve modellerini doldur
+            if (_cmbBrand.Items.Count > 0)
+            {
+                _cmbBrand.SelectedItem = "Citroen";
+                PopulateModelsForCurrentBrand();
+            }
 
             // Satır 2: Üretim Yılı, Günlük Ücret, Alt Sınıfa Özgü Dinamik Alanlar
-            AddFieldLabel(formCard, "Üretim Yılı (1990-2026):", 16, 102);
-            _txtYear = new TextBox { Location = new Point(16, 124), Width = 160, Font = UiTheme.InputFont, Text = "2024" };
+            AddFieldLabel(formCard, "Üretim Yılı (1990-2027):", 16, 102);
+            _txtYear = new TextBox { Location = new Point(16, 124), Width = 160, Text = "2024" };
+            UiTheme.StyleInputControl(_txtYear);
             formCard.Controls.Add(_txtYear);
 
             AddFieldLabel(formCard, "Günlük Kira Ücreti (₺):", 196, 102);
-            _txtDailyRate = new TextBox { Location = new Point(196, 124), Width = 160, Font = UiTheme.InputFont, Text = "1500" };
+            _txtDailyRate = new TextBox { Location = new Point(196, 124), Width = 160, Text = "1550" };
+            UiTheme.StyleInputControl(_txtDailyRate);
             formCard.Controls.Add(_txtDailyRate);
 
             _lblDynamic1 = AddFieldLabel(formCard, "Kapı Sayısı (2-5):", 376, 102);
-            _txtDynamicNumeric = new TextBox { Location = new Point(376, 124), Width = 175, Font = UiTheme.InputFont, Text = "4" };
+            _txtDynamicNumeric = new TextBox { Location = new Point(376, 124), Width = 185, Text = "4" };
+            UiTheme.StyleInputControl(_txtDynamicNumeric);
             formCard.Controls.Add(_txtDynamicNumeric);
 
-            _lblDynamic2 = AddFieldLabel(formCard, "Vites Tipi:", 571, 102);
+            _lblDynamic2 = AddFieldLabel(formCard, "Vites Tipi:", 581, 102);
             _cmbTransmission = new ComboBox
             {
-                Location = new Point(571, 124),
-                Width = 175,
-                Font = UiTheme.InputFont,
+                Location = new Point(581, 124),
+                Width = 185,
                 DropDownStyle = ComboBoxStyle.DropDownList
             };
+            UiTheme.StyleInputControl(_cmbTransmission);
             _cmbTransmission.Items.AddRange(new object[] { "Otomatik", "Manuel" });
             _cmbTransmission.SelectedIndex = 0;
             formCard.Controls.Add(_cmbTransmission);
@@ -155,6 +186,7 @@ namespace VehicleRentalSystem.Forms
                 Location = new Point(376, 124),
                 AutoSize = true,
                 Font = UiTheme.LabelFont,
+                ForeColor = UiTheme.TextLight,
                 Checked = true,
                 Visible = false
             };
@@ -166,7 +198,7 @@ namespace VehicleRentalSystem.Forms
             btnAdd.Click += BtnAdd_Click;
             formCard.Controls.Add(btnAdd);
 
-            Button btnUpdate = UiTheme.CreateActionButton("✏️ Güncelle", UiTheme.PrimaryBlue, 135, 36);
+            Button btnUpdate = UiTheme.CreateActionButton("✏️ Güncelle", UiTheme.ActionBlue, 135, 36);
             btnUpdate.Location = new Point(162, 160);
             btnUpdate.Click += BtnUpdate_Click;
             formCard.Controls.Add(btnUpdate);
@@ -176,7 +208,7 @@ namespace VehicleRentalSystem.Forms
             btnDelete.Click += BtnDelete_Click;
             formCard.Controls.Add(btnDelete);
 
-            Button btnClear = UiTheme.CreateActionButton("🔄 Formu Temizle", UiTheme.NeutralGray, 145, 36);
+            Button btnClear = UiTheme.CreateActionButton("🔄 Formu Temizle", Color.FromArgb(71, 85, 105), 145, 36);
             btnClear.Location = new Point(454, 160);
             btnClear.Click += (s, e) => ClearForm();
             formCard.Controls.Add(btnClear);
@@ -185,16 +217,17 @@ namespace VehicleRentalSystem.Forms
             Panel gridCard = new Panel
             {
                 Dock = DockStyle.Fill,
-                BackColor = Color.White,
+                BackColor = UiTheme.CardBg,
                 Padding = new Padding(16),
                 Margin = new Padding(0, 14, 0, 0)
             };
+            UiTheme.AttachCardBorder(gridCard, UiTheme.SuccessGreen);
 
             Label lblGridTitle = new Label
             {
                 Text = "📋  Kayıtlı Araç Listesi (Düzenlemek veya silmek için tablodan bir araca tıklayınız)",
                 Font = UiTheme.SectionFont,
-                ForeColor = UiTheme.TextDark,
+                ForeColor = UiTheme.PrimaryBlue,
                 Dock = DockStyle.Top,
                 Height = 30
             };
@@ -202,23 +235,23 @@ namespace VehicleRentalSystem.Forms
             _dgvVehicles = new DataGridView { Dock = DockStyle.Fill };
             UiTheme.StyleDataGridView(_dgvVehicles);
             _dgvVehicles.Columns.Add("Id", "ID");
-            _dgvVehicles.Columns["Id"].FillWeight = 35;
+            _dgvVehicles.Columns["Id"].FillWeight = 34;
             _dgvVehicles.Columns.Add("Plate", "Plaka");
-            _dgvVehicles.Columns["Plate"].FillWeight = 75;
+            _dgvVehicles.Columns["Plate"].FillWeight = 76;
             _dgvVehicles.Columns.Add("Category", "Kategori (Sınıf)");
-            _dgvVehicles.Columns["Category"].FillWeight = 80;
+            _dgvVehicles.Columns["Category"].FillWeight = 85;
             _dgvVehicles.Columns.Add("Brand", "Marka");
-            _dgvVehicles.Columns["Brand"].FillWeight = 75;
+            _dgvVehicles.Columns["Brand"].FillWeight = 68;
             _dgvVehicles.Columns.Add("Model", "Model");
-            _dgvVehicles.Columns["Model"].FillWeight = 75;
+            _dgvVehicles.Columns["Model"].FillWeight = 76;
             _dgvVehicles.Columns.Add("Year", "Yıl");
             _dgvVehicles.Columns["Year"].FillWeight = 48;
-            _dgvVehicles.Columns.Add("Rate", "Günlük Ücret");
-            _dgvVehicles.Columns["Rate"].FillWeight = 75;
-            _dgvVehicles.Columns.Add("Detail", "Teknik / Polimorfik Özellik");
+            _dgvVehicles.Columns.Add("Rate", "Ücret/Gün");
+            _dgvVehicles.Columns["Rate"].FillWeight = 76;
+            _dgvVehicles.Columns.Add("Detail", "Teknik Özellik");
             _dgvVehicles.Columns["Detail"].FillWeight = 135;
             _dgvVehicles.Columns.Add("Status", "Durum");
-            _dgvVehicles.Columns["Status"].FillWeight = 60;
+            _dgvVehicles.Columns["Status"].FillWeight = 74;
 
             _dgvVehicles.SelectionChanged += DgvVehicles_SelectionChanged;
 
@@ -235,13 +268,30 @@ namespace VehicleRentalSystem.Forms
             Controls.Add(headerPanel);
         }
 
+        private void PopulateModelsForCurrentBrand()
+        {
+            string currentBrand = _cmbBrand.Text.Trim();
+            string[] models = VehicleCatalog.GetModelsForBrand(currentBrand);
+
+            string previousModel = _cmbModel.Text;
+            _cmbModel.Items.Clear();
+            if (models.Length > 0)
+            {
+                _cmbModel.Items.AddRange(models);
+                if (!string.IsNullOrEmpty(previousModel) && _cmbModel.Items.Contains(previousModel))
+                    _cmbModel.SelectedItem = previousModel;
+                else
+                    _cmbModel.SelectedIndex = 0;
+            }
+        }
+
         private Label AddFieldLabel(Control parent, string text, int x, int y)
         {
             Label lbl = new Label
             {
                 Text = text,
                 Font = UiTheme.LabelFont,
-                ForeColor = UiTheme.TextDark,
+                ForeColor = UiTheme.TextLight,
                 Location = new Point(x, y),
                 AutoSize = true
             };
@@ -291,7 +341,7 @@ namespace VehicleRentalSystem.Forms
 
             string normalizedRate = _txtDailyRate.Text.Trim().Replace(".", ",");
             if (!decimal.TryParse(normalizedRate, out dailyRate))
-                throw new ArgumentException("Günlük kira ücreti alanına geçerli bir sayısal tutar girilmelidir (Örn: 1500)!");
+                throw new ArgumentException("Günlük kira ücreti alanına geçerli bir sayısal tutar girilmelidir (Örn: 1550)!");
 
             extraNumeric = 4;
             if (_txtDynamicNumeric.Visible)
@@ -316,8 +366,8 @@ namespace VehicleRentalSystem.Forms
                 Vehicle added = _manager.AddVehicle(
                     category,
                     _txtPlate.Text,
-                    _txtBrand.Text,
-                    _txtModel.Text,
+                    _cmbBrand.Text,
+                    _cmbModel.Text,
                     year,
                     dailyRate,
                     extraNumeric,
@@ -356,8 +406,8 @@ namespace VehicleRentalSystem.Forms
                 _manager.UpdateVehicle(
                     _selectedVehicleId,
                     _txtPlate.Text,
-                    _txtBrand.Text,
-                    _txtModel.Text,
+                    _cmbBrand.Text,
+                    _cmbModel.Text,
                     year,
                     dailyRate,
                     extraNumeric,
@@ -421,10 +471,11 @@ namespace VehicleRentalSystem.Forms
                 {
                     _selectedVehicleId = v.Id;
                     _cmbCategory.SelectedItem = v.VehicleType;
-                    _cmbCategory.Enabled = false; // Mevcut nesnenin sınıf türü sabit tutulur
+                    _cmbCategory.Enabled = false;
                     _txtPlate.Text = v.PlateNumber;
-                    _txtBrand.Text = v.Brand;
-                    _txtModel.Text = v.Model;
+                    _cmbBrand.Text = v.Brand;
+                    PopulateModelsForCurrentBrand();
+                    _cmbModel.Text = v.Model;
                     _txtYear.Text = v.Year.ToString();
                     _txtDailyRate.Text = v.DailyRate.ToString("0.##");
 
@@ -457,10 +508,10 @@ namespace VehicleRentalSystem.Forms
             _cmbCategory.Enabled = true;
             _cmbCategory.SelectedIndex = 0;
             _txtPlate.Clear();
-            _txtBrand.Clear();
-            _txtModel.Clear();
+            _cmbBrand.SelectedItem = "Citroen";
+            PopulateModelsForCurrentBrand();
             _txtYear.Text = "2024";
-            _txtDailyRate.Text = "1500";
+            _txtDailyRate.Text = "1550";
             _txtDynamicNumeric.Text = "4";
             _cmbTransmission.SelectedIndex = 0;
             _chkFourWheelDrive.Checked = true;
@@ -489,9 +540,9 @@ namespace VehicleRentalSystem.Forms
                 );
 
                 if (v.IsAvailable)
-                    _dgvVehicles.Rows[rowIndex].Cells["Status"].Style.ForeColor = UiTheme.SuccessGreen;
+                    _dgvVehicles.Rows[rowIndex].Cells["Status"].Style.ForeColor = Color.FromArgb(52, 211, 153);
                 else
-                    _dgvVehicles.Rows[rowIndex].Cells["Status"].Style.ForeColor = UiTheme.DangerRed;
+                    _dgvVehicles.Rows[rowIndex].Cells["Status"].Style.ForeColor = Color.FromArgb(248, 113, 113);
             }
 
             _dgvVehicles.ClearSelection();

@@ -37,14 +37,14 @@ namespace VehicleRentalSystem.Forms
             {
                 Dock = DockStyle.Top,
                 Height = 60,
-                BackColor = Color.White,
+                BackColor = UiTheme.HeaderBg,
                 Padding = new Padding(22, 14, 22, 10)
             };
             Label lblTitle = new Label
             {
                 Text = "↩️  Araç İade — Aktif Kiralama Sonlandırma ve Filoya Teslim Alma",
                 Font = UiTheme.TitleFont,
-                ForeColor = UiTheme.TextDark,
+                ForeColor = UiTheme.TextLight,
                 AutoSize = true,
                 Location = new Point(22, 14)
             };
@@ -61,15 +61,16 @@ namespace VehicleRentalSystem.Forms
             {
                 Dock = DockStyle.Top,
                 Height = 82,
-                BackColor = Color.White,
+                BackColor = UiTheme.CardBg,
                 Padding = new Padding(18)
             };
+            UiTheme.AttachCardBorder(actionCard, UiTheme.PrimaryBlue);
 
             _lblSelectedRentalInfo = new Label
             {
                 Text = "İade Alınacak Sözleşme: Lütfen aşağıdaki aktif kiralamalar tablosundan bir kayıt seçiniz.",
                 Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
-                ForeColor = UiTheme.TextDark,
+                ForeColor = UiTheme.TextLight,
                 Location = new Point(16, 28),
                 AutoSize = true
             };
@@ -86,9 +87,10 @@ namespace VehicleRentalSystem.Forms
             {
                 Dock = DockStyle.Top,
                 Height = 235,
-                BackColor = Color.White,
+                BackColor = UiTheme.CardBg,
                 Padding = new Padding(16)
             };
+            UiTheme.AttachCardBorder(activeCard, UiTheme.WarningAmber);
 
             Label lblActiveTitle = new Label
             {
@@ -111,7 +113,7 @@ namespace VehicleRentalSystem.Forms
             _dgvActiveRentals.Columns["StartDate"].FillWeight = 60;
             _dgvActiveRentals.Columns.Add("EndDate", "Bitiş");
             _dgvActiveRentals.Columns["EndDate"].FillWeight = 60;
-            _dgvActiveRentals.Columns.Add("Days", "Gün");
+            _dgvActiveRentals.Columns.Add("Days", "Süre");
             _dgvActiveRentals.Columns["Days"].FillWeight = 45;
             _dgvActiveRentals.Columns.Add("TotalPrice", "Toplam Ücret");
             _dgvActiveRentals.Columns.Add("Status", "Durum");
@@ -125,9 +127,10 @@ namespace VehicleRentalSystem.Forms
             Panel completedCard = new Panel
             {
                 Dock = DockStyle.Fill,
-                BackColor = Color.White,
+                BackColor = UiTheme.CardBg,
                 Padding = new Padding(16)
             };
+            UiTheme.AttachCardBorder(completedCard, UiTheme.SuccessGreen);
 
             Label lblCompletedTitle = new Label
             {
