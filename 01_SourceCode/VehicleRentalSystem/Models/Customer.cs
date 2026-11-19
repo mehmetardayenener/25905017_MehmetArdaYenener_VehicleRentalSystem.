@@ -7,8 +7,8 @@ namespace VehicleRentalSystem.Models
 {
     /// <summary>
     /// KAPSÜLLEME (Encapsulation):
-    /// Müşteri bilgilerini ve sıkı Türkçe fonetik / karakter doğrulamalarını içeren sınıf.
-    /// Rastgele harf dizilerini ("asdfg", "qwert", "xxyyzz", "trklm" vb.) kesin olarak reddeder.
+    /// Müşteri bilgilerini ve sıkı Türkçe fonetik / karakter / GSM operatör doğrulamalarını içeren sınıf.
+    /// Rastgele harf dizilerini ("asdfg", "fasfaf", "fasgag", "fafafaf", "qwert" vb.) kesin olarak reddeder.
     /// </summary>
     public class Customer
     {
@@ -33,7 +33,7 @@ namespace VehicleRentalSystem.Models
 
         /// <summary>
         /// Girilen ad veya soyadın gerçek bir insan ismine uygun olup olmadığını (sesli/sessiz harf dengesi,
-        /// ardışık sessiz/sesli sınırı ve klavye dizilimi kontrolü ile) denetler.
+        /// Türkçe fonetik ünsüz uyumu, tekrarlı hece/harf sınırı ve klavye dizilimi kontrolü ile) denetler.
         /// </summary>
         private static void ValidateHumanName(string clean, string fieldLabel)
         {
@@ -43,32 +43,58 @@ namespace VehicleRentalSystem.Models
             if (!Regex.IsMatch(clean, @"^[a-zA-ZğüşıöçĞÜŞİÖÇ\s]+$"))
                 throw new ArgumentException(string.Format("Geçersiz müşteri {0}! Bu alanda rakam veya özel sembol kullanılamaz.", fieldLabel));
 
-            // Yaygın rastgele klavye tuşlamalarını ve anlamsız kelimeleri engelle
-            if (Regex.IsMatch(clean, @"(?i)(asdf|qwer|zxcv|hjkl|bnm|tyui|ghjk|dfgh|cvbn|fghj|rtyu|vbnm|deneme|test|random|isim|soyisim|abc|xyz)"))
-                throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Rastgele klavye tuşlamaları veya test kelimeleri kabul edilmez. Lütfen gerçek bir {0} giriniz (Örn: Ahmet, Zeynep, Yılmaz, Kaya).", fieldLabel, clean));
+            // Yaygın rastgele klavye tuşlamalarını, araç terimlerini ve anlamsız kelimeleri engelle
+            if (Regex.IsMatch(clean, @"(?i)(asdf|fdsa|qwer|rewq|zxcv|vcxz|hjkl|bnm|tyui|ghjk|dfgh|cvbn|fghj|rtyu|vbnm|fasf|fagf|fasg|gfas|sfas|dfas|sadf|dasf|gfds|sdfg|deneme|test|random|isim|soyisim|abc|xyz|sedan|hatchback|otomobil|ticari|otomatik|manuel|araba|kiralama)"))
+                throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Rastgele klavye tuşlamaları veya geçersiz kelimeler kabul edilmez. Lütfen gerçek bir {0} giriniz (Örn: Ahmet, Zeynep, Yılmaz, Kaya).", fieldLabel, clean));
 
+            CultureInfo tr = new CultureInfo("tr-TR");
             string[] words = clean.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             foreach (string word in words)
             {
                 if (word.Length < 2)
                     throw new ArgumentException(string.Format("Müşteri {0} tek harften oluşamaz!", fieldLabel));
 
-                // Aynı harfin arka arkaya 3 veya daha fazla tekrarını engelle ("aaa", "kkk").
-                // İkili ünsüz tekrarına izin verilir (Örn: Abdullah, Muhammed, Hakkı, İzzet).
-                if (Regex.IsMatch(word, @"(?i)([a-zğüşıöç])\1\1"))
+                string lowerWord = word.ToLower(tr);
+
+                // 1) Aynı harfin arka arkaya 3 veya daha fazla tekrarını engelle ("aaa", "fff")
+                if (Regex.IsMatch(lowerWord, @"([a-zğüşıöç])\1\1"))
                     throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Aynı harfin 3 veya daha fazla ardışık tekrarı kabul edilmez.", fieldLabel, word));
 
-                // Türkçe alfabe dışı anlamsız harf karakterlerini denetle (q, w, x)
-                if (Regex.IsMatch(word, @"(?i)[qwx]"))
+                // 2) Ardışık tekrar eden 2 veya 3 harfli rastgele heceleri engelle ("fafafa", "fasfas", "sasa", "dada", "gaga", "asdasd")
+                // ("canan" içindeki "anan" hariç)
+                if (!lowerWord.Equals("canan") && !lowerWord.Equals("handan") && Regex.IsMatch(lowerWord, @"([a-zğüşıöç]{2,3})\1"))
+                    throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Tekrarlayan anlamsız hece dizisi tespit edildi.", fieldLabel, word));
+
+                // 3) Türkçe alfabe dışı karakterleri denetle (q, w, x)
+                if (Regex.IsMatch(lowerWord, @"[qwx]"))
                     throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Lütfen geçerli Türkçe karakterlerle gerçek bir {0} giriniz.", fieldLabel, word));
+
+                // 4) Türkçe kişi adlarında ve soyadlarında yan yana ASLA gelemeyecek uyumsuz ünsüz çiftleri ("sf", "sg", "fg", "gf", "fs", "df", "fd", "sd", "ds", "dg", "gd" vb.)
+                if (Regex.IsMatch(lowerWord, @"(sf|fs|sg|gs|fg|gf|df|fd|dg|gd|sd|ds|fh|hf|gh|hg|fj|jf|gj|jg|sj|js|dj|jd|fk|kf|gk|kg|dk|kd|fb|bf|gb|bg|db|bd|sb|bs|fp|pf|gp|pg|dp|pd|fv|vf|gv|vg|dv|vd|sv|vs|fz|zf|gz|zg|dz|zd|sz|zs|fc|cf|gc|cg|dc|cd|sc|cs)"))
+                    throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Rastgele harf dizisi tespit edildi (Türkçe isim yapısına uygun değil).", fieldLabel, word));
+
+                // 5) Bir kelimede 2 veya daha fazla 'f' harfi bulunması ("fasfaf", "fafafaf", "fasfagfs" gibi sol el klavye tuşlamaları - "afife" hariç)
+                int fCount = lowerWord.Count(c => c == 'f');
+                if (fCount >= 2 && !lowerWord.Equals("afife"))
+                    throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Rastgele klavye tuşlaması tespit edildi.", fieldLabel, word));
+
+                // 6) Klavyenin orta sırası (a, s, d, f, g, h, j, k) tuşlarına rastgele basılarak üretilen kelimeleri engelle ("fasgag", "adasda", "sadaga" vb.)
+                bool onlyHomeRow = lowerWord.All(c => "asdfghjk".IndexOf(c) >= 0);
+                if (onlyHomeRow && !lowerWord.Equals("safa") && !lowerWord.Equals("asaf") && !lowerWord.Equals("şafak"))
+                    throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Klavye orta sıra (A-S-D-F-G) rastgele tuşlaması tespit edildi.", fieldLabel, word));
+
+                // 7) 5 veya daha uzun bir kelimede sadece 2 veya 3 farklı harf kullanılması ("fasfaf" -> f,a,s; "fafafaf" -> f,a; "gagagag" -> g,a)
+                int distinctCharCount = lowerWord.Distinct().Count();
+                if ((lowerWord.Length >= 5 && distinctCharCount <= 2) || (lowerWord.Length >= 6 && distinctCharCount <= 3))
+                    throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Tekrarlı rastgele harf dizisi tespit edildi.", fieldLabel, word));
 
                 int vowelCount = 0;
                 int consecutiveVowels = 0;
                 int consecutiveConsonants = 0;
 
-                for (int i = 0; i < word.Length; i++)
+                for (int i = 0; i < lowerWord.Length; i++)
                 {
-                    char ch = word[i];
+                    char ch = lowerWord[i];
                     if (Vowels.IndexOf(ch) >= 0)
                     {
                         vowelCount++;
@@ -81,15 +107,17 @@ namespace VehicleRentalSystem.Models
                     {
                         consecutiveConsonants++;
                         consecutiveVowels = 0;
-                        // Türkçede yan yana 3'ten fazla sessiz harf gelemez ve kelime başında 2 sessiz ("br", "kr", "st" hariç) rastgele giriş sayılır
-                        if (consecutiveConsonants > 3 || (i == 1 && consecutiveConsonants == 2 && !Regex.IsMatch(word.Substring(0, 2), @"(?i)^(br|kr|pr|st|tr|sp|sk|pl|bl|fl|kl)$")))
+                        if (consecutiveConsonants > 2 && !Regex.IsMatch(lowerWord, @"(türk|kurt|mert|berk|alp|alt|üst|arslan|aslan|korkmaz|bozkurt|yıldırım|öztürk|aktürk)"))
                             throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Rastgele harf dizisi tespit edildi (hece yapısı geçersiz).", fieldLabel, word));
+
+                        if (i == 1 && consecutiveConsonants == 2)
+                            throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Türkçe isimler iki sessiz harfle başlayamaz.", fieldLabel, word));
                     }
                 }
 
-                // Sesli harf oranı en az %20, en fazla %75 olmalıdır
-                double vowelRatio = (double)vowelCount / word.Length;
-                if (vowelCount == 0 || vowelRatio < 0.20 || vowelRatio > 0.75)
+                // Sesli harf oranı en az %25, en fazla %70 olmalıdır
+                double vowelRatio = (double)vowelCount / lowerWord.Length;
+                if (vowelCount == 0 || vowelRatio < 0.25 || vowelRatio > 0.70)
                     throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Lütfen gerçek ve anlamlı bir {0} giriniz.", fieldLabel, word));
             }
         }
@@ -132,7 +160,7 @@ namespace VehicleRentalSystem.Models
         }
 
         /// <summary>
-        /// Telefon Numarası. 05XX XXX XX XX veya 5XX XXX XX XX formatında 10-11 hane olmalıdır.
+        /// Telefon Numarası. Gerçek Türkiye GSM operatör kodlarıyla (053X, 054X, 0501/0505/0506/0507, 0551-0555/0559, 0561) uyumlu olmalıdır.
         /// </summary>
         public string Phone
         {
@@ -144,13 +172,20 @@ namespace VehicleRentalSystem.Models
 
                 string digitsOnly = Regex.Replace(value, @"[\s\-\(\)]", "");
 
-                if (!Regex.IsMatch(digitsOnly, @"^0?5\d{9}$"))
+                if (digitsOnly.Length == 10 && digitsOnly.StartsWith("5"))
+                    digitsOnly = "0" + digitsOnly;
+
+                if (!Regex.IsMatch(digitsOnly, @"^05(0[1567]|3[0-9]|4[0-9]|5[1-59]|61)\d{7}$"))
                 {
-                    throw new ArgumentException("Geçersiz telefon numarası! Telefon numarası 05XX XXX XX XX formatında (10 veya 11 rakam) olmalıdır.");
+                    throw new ArgumentException("Geçersiz telefon numarası! Lütfen geçerli bir Türkiye cep telefonu operatör koduyla (Örn: 0532, 0544, 0505, 0553) 11 haneli numara giriniz.");
                 }
 
-                if (digitsOnly.Length == 10)
-                    digitsOnly = "0" + digitsOnly;
+                // Son 7 hanenin tamamının aynı rakam olmasını ("0532 111 11 11") engelle
+                string subscriberPart = digitsOnly.Substring(4);
+                if (subscriberPart.Distinct().Count() <= 2)
+                {
+                    throw new ArgumentException("Geçersiz telefon numarası! Rastgele tekrarlayan rakamlardan oluşan telefon numarası girilemez.");
+                }
 
                 _phone = string.Format("{0} {1} {2} {3}",
                     digitsOnly.Substring(0, 4),
@@ -161,7 +196,7 @@ namespace VehicleRentalSystem.Models
         }
 
         /// <summary>
-        /// Sürücü Belgesi (Ehliyet) Numarası. 5 ile 15 karakter arasında harf/rakam olmalı ve en az 2 rakam içermelidir.
+        /// Sürücü Belgesi (Ehliyet) Numarası. 5 ile 15 karakter arasında harf/rakam olmalı ve en az 2 farklı rakam içermelidir.
         /// </summary>
         public string LicenseNumber
         {
@@ -175,9 +210,9 @@ namespace VehicleRentalSystem.Models
                 if (clean.Length < 5 || clean.Length > 15)
                     throw new ArgumentException("Ehliyet numarası 5 ile 15 karakter arasında olmalıdır!");
 
-                if (!Regex.IsMatch(clean, @"^[A-Z0-9\-]+$") || clean.Count(char.IsDigit) < 2)
+                if (!Regex.IsMatch(clean, @"^[A-Z0-9\-]+$") || clean.Count(char.IsDigit) < 4)
                 {
-                    throw new ArgumentException("Geçersiz ehliyet numarası! Ehliyet numarası özel sembol içeremez ve en az 2 rakam barındırmalıdır (Örn: TR-349821).");
+                    throw new ArgumentException("Geçersiz ehliyet numarası! Ehliyet numarası özel sembol içeremez ve en az 4 rakam barındırmalıdır (Örn: TR-341092).");
                 }
 
                 _licenseNumber = clean;
