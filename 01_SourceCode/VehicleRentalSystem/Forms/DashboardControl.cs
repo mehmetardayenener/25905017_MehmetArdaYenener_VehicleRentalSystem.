@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 using VehicleRentalSystem.Models;
@@ -50,7 +50,7 @@ namespace VehicleRentalSystem.Forms
 
             Label lblTitle = new Label
             {
-                Text = "📊  Ana Sayfa — Sistem Özeti (Dashboard)",
+                Text = "Ana Sayfa — Sistem Özeti (Dashboard)",
                 Font = UiTheme.TitleFont,
                 ForeColor = UiTheme.TextLight,
                 AutoSize = true,
@@ -58,17 +58,19 @@ namespace VehicleRentalSystem.Forms
             };
             headerPanel.Controls.Add(lblTitle);
 
-            Button btnQuickRent = UiTheme.CreateActionButton("+ Yeni Kiralama", UiTheme.ActionBlue, 145, 36);
-            btnQuickRent.Location = new Point(620, 14);
-            btnQuickRent.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            Button btnQuickRent = UiTheme.CreateActionButton("+ Yeni Kiralama", UiTheme.ActionBlue, 150, 36);
             btnQuickRent.Click += (s, e) => _navigateToModule(3);
             headerPanel.Controls.Add(btnQuickRent);
 
-            Button btnQuickReturn = UiTheme.CreateActionButton("↩ Araç İade Al", UiTheme.SuccessGreen, 145, 36);
-            btnQuickReturn.Location = new Point(775, 14);
-            btnQuickReturn.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            Button btnQuickReturn = UiTheme.CreateActionButton("↺ Araç İade Al", UiTheme.SuccessGreen, 150, 36);
             btnQuickReturn.Click += (s, e) => _navigateToModule(4);
             headerPanel.Controls.Add(btnQuickReturn);
+
+            headerPanel.Resize += (s, e) =>
+            {
+                btnQuickReturn.Location = new Point(headerPanel.Width - btnQuickReturn.Width - 22, 14);
+                btnQuickRent.Location = new Point(btnQuickReturn.Left - btnQuickRent.Width - 10, 14);
+            };
 
             // Ana İçerik Alanı
             Panel bodyPanel = new Panel
@@ -104,8 +106,8 @@ namespace VehicleRentalSystem.Forms
                 RowCount = 1,
                 Padding = new Padding(0, 14, 0, 0)
             };
-            tablesGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 56F));
-            tablesGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 44F));
+            tablesGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
+            tablesGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
 
             // Sol Kart: Son Kiralama Kayıtları
             Panel leftCard = new Panel
@@ -118,7 +120,7 @@ namespace VehicleRentalSystem.Forms
             UiTheme.AttachCardBorder(leftCard, UiTheme.PrimaryBlue);
             Label lblLeftTitle = new Label
             {
-                Text = "📋  Güncel Kiralama Hareketleri",
+                Text = "Güncel Kiralama Hareketleri",
                 Font = UiTheme.SectionFont,
                 ForeColor = UiTheme.PrimaryBlue,
                 Dock = DockStyle.Top,
@@ -127,17 +129,17 @@ namespace VehicleRentalSystem.Forms
             _dgvRecentRentals = new DataGridView { Dock = DockStyle.Fill };
             UiTheme.StyleDataGridView(_dgvRecentRentals);
             _dgvRecentRentals.Columns.Add("Id", "No");
-            _dgvRecentRentals.Columns["Id"].FillWeight = 42;
+            _dgvRecentRentals.Columns["Id"].FillWeight = 36;
             _dgvRecentRentals.Columns.Add("Customer", "Müşteri");
-            _dgvRecentRentals.Columns["Customer"].FillWeight = 90;
+            _dgvRecentRentals.Columns["Customer"].FillWeight = 95;
             _dgvRecentRentals.Columns.Add("Vehicle", "Plaka / Araç");
-            _dgvRecentRentals.Columns["Vehicle"].FillWeight = 115;
+            _dgvRecentRentals.Columns["Vehicle"].FillWeight = 138;
             _dgvRecentRentals.Columns.Add("Days", "Süre");
             _dgvRecentRentals.Columns["Days"].FillWeight = 52;
             _dgvRecentRentals.Columns.Add("Total", "Tutar");
-            _dgvRecentRentals.Columns["Total"].FillWeight = 78;
+            _dgvRecentRentals.Columns["Total"].FillWeight = 82;
             _dgvRecentRentals.Columns.Add("Status", "Durum");
-            _dgvRecentRentals.Columns["Status"].FillWeight = 95;
+            _dgvRecentRentals.Columns["Status"].FillWeight = 96;
             leftCard.Controls.Add(_dgvRecentRentals);
             leftCard.Controls.Add(lblLeftTitle);
 
@@ -152,7 +154,7 @@ namespace VehicleRentalSystem.Forms
             UiTheme.AttachCardBorder(rightCard, UiTheme.SuccessGreen);
             Label lblRightTitle = new Label
             {
-                Text = "🚗  Müsait Araç Filosu (Kiralanabilir)",
+                Text = "Müsait Araç Filosu (Kiralanabilir)",
                 Font = UiTheme.SectionFont,
                 ForeColor = UiTheme.PrimaryBlue,
                 Dock = DockStyle.Top,
@@ -161,13 +163,13 @@ namespace VehicleRentalSystem.Forms
             _dgvAvailableFleet = new DataGridView { Dock = DockStyle.Fill };
             UiTheme.StyleDataGridView(_dgvAvailableFleet);
             _dgvAvailableFleet.Columns.Add("Plate", "Plaka");
-            _dgvAvailableFleet.Columns["Plate"].FillWeight = 82;
+            _dgvAvailableFleet.Columns["Plate"].FillWeight = 86;
             _dgvAvailableFleet.Columns.Add("BrandModel", "Marka / Model");
-            _dgvAvailableFleet.Columns["BrandModel"].FillWeight = 120;
+            _dgvAvailableFleet.Columns["BrandModel"].FillWeight = 135;
             _dgvAvailableFleet.Columns.Add("Type", "Kategori");
-            _dgvAvailableFleet.Columns["Type"].FillWeight = 78;
-            _dgvAvailableFleet.Columns.Add("Rate", "Ücret/Gün");
-            _dgvAvailableFleet.Columns["Rate"].FillWeight = 78;
+            _dgvAvailableFleet.Columns["Type"].FillWeight = 80;
+            _dgvAvailableFleet.Columns.Add("Rate", "Günlük");
+            _dgvAvailableFleet.Columns["Rate"].FillWeight = 82;
             rightCard.Controls.Add(_dgvAvailableFleet);
             rightCard.Controls.Add(lblRightTitle);
 
