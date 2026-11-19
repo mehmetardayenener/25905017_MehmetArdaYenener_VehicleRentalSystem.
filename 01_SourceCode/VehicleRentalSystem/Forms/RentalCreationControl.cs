@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -50,7 +50,7 @@ namespace VehicleRentalSystem.Forms
             };
             Label lblTitle = new Label
             {
-                Text = "🔑  Araç Kiralama — Yeni Kiralama Sözleşmesi ve Polimorfik Ücret Hesaplama",
+                Text = "Araç Kiralama — Yeni Kiralama Sözleşmesi ve Polimorfik Ücret Hesaplama",
                 Font = UiTheme.TitleFont,
                 ForeColor = UiTheme.TextLight,
                 AutoSize = true,
@@ -173,7 +173,7 @@ namespace VehicleRentalSystem.Forms
             formCard.Controls.Add(priceBox);
 
             // Kiralama Onay Butonu
-            Button btnConfirmRental = UiTheme.CreateActionButton("✅ Kiralamayı Onayla ve Kaydet", UiTheme.SuccessGreen, 240, 36);
+            Button btnConfirmRental = UiTheme.CreateActionButton("✓ Kiralamayı Onayla ve Kaydet", UiTheme.SuccessGreen, 245, 36);
             btnConfirmRental.Location = new Point(16, 156);
             btnConfirmRental.Click += BtnConfirmRental_Click;
             formCard.Controls.Add(btnConfirmRental);
@@ -189,7 +189,7 @@ namespace VehicleRentalSystem.Forms
 
             Label lblGridTitle = new Label
             {
-                Text = "📋  Tüm Kiralama Kayıtları (Aktif ve Tamamlanan Kiralamalar)",
+                Text = "Tüm Kiralama Kayıtları (Aktif ve Tamamlanan Kiralamalar)",
                 Font = UiTheme.SectionFont,
                 ForeColor = UiTheme.PrimaryBlue,
                 Dock = DockStyle.Top,
@@ -199,23 +199,23 @@ namespace VehicleRentalSystem.Forms
             _dgvRentals = new DataGridView { Dock = DockStyle.Fill };
             UiTheme.StyleDataGridView(_dgvRentals);
             _dgvRentals.Columns.Add("Id", "No");
-            _dgvRentals.Columns["Id"].FillWeight = 35;
-            _dgvRentals.Columns.Add("Customer", "Müşteri Ad Soyad");
-            _dgvRentals.Columns["Customer"].FillWeight = 90;
-            _dgvRentals.Columns.Add("Plate", "Araç Plaka");
-            _dgvRentals.Columns["Plate"].FillWeight = 68;
-            _dgvRentals.Columns.Add("Vehicle", "Marka / Model / Kategori");
-            _dgvRentals.Columns["Vehicle"].FillWeight = 115;
+            _dgvRentals.Columns["Id"].FillWeight = 36;
+            _dgvRentals.Columns.Add("Customer", "Müşteri");
+            _dgvRentals.Columns["Customer"].FillWeight = 95;
+            _dgvRentals.Columns.Add("Plate", "Plaka");
+            _dgvRentals.Columns["Plate"].FillWeight = 78;
+            _dgvRentals.Columns.Add("Vehicle", "Araç");
+            _dgvRentals.Columns["Vehicle"].FillWeight = 145;
             _dgvRentals.Columns.Add("StartDate", "Başlangıç");
-            _dgvRentals.Columns["StartDate"].FillWeight = 62;
+            _dgvRentals.Columns["StartDate"].FillWeight = 72;
             _dgvRentals.Columns.Add("EndDate", "Bitiş");
-            _dgvRentals.Columns["EndDate"].FillWeight = 62;
+            _dgvRentals.Columns["EndDate"].FillWeight = 72;
             _dgvRentals.Columns.Add("Days", "Süre");
-            _dgvRentals.Columns["Days"].FillWeight = 48;
-            _dgvRentals.Columns.Add("TotalPrice", "Toplam Ücret");
-            _dgvRentals.Columns["TotalPrice"].FillWeight = 75;
+            _dgvRentals.Columns["Days"].FillWeight = 52;
+            _dgvRentals.Columns.Add("TotalPrice", "Toplam Tutar");
+            _dgvRentals.Columns["TotalPrice"].FillWeight = 85;
             _dgvRentals.Columns.Add("Status", "Durum");
-            _dgvRentals.Columns["Status"].FillWeight = 85;
+            _dgvRentals.Columns["Status"].FillWeight = 95;
 
             gridCard.Controls.Add(_dgvRentals);
             gridCard.Controls.Add(lblGridTitle);

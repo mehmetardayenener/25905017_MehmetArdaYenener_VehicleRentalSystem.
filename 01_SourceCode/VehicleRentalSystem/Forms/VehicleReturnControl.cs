@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 using VehicleRentalSystem.Models;
@@ -42,7 +42,7 @@ namespace VehicleRentalSystem.Forms
             };
             Label lblTitle = new Label
             {
-                Text = "↩️  Araç İade — Aktif Kiralama Sonlandırma ve Filoya Teslim Alma",
+                Text = "Araç İade — Aktif Kiralama Sonlandırma ve Filoya Teslim Alma",
                 Font = UiTheme.TitleFont,
                 ForeColor = UiTheme.TextLight,
                 AutoSize = true,
@@ -76,17 +76,20 @@ namespace VehicleRentalSystem.Forms
             };
             actionCard.Controls.Add(_lblSelectedRentalInfo);
 
-            Button btnCompleteReturn = UiTheme.CreateActionButton("✅ Seçili Aracı İade Al (Teslim Al)", UiTheme.SuccessGreen, 260, 40);
-            btnCompleteReturn.Location = new Point(620, 20);
-            btnCompleteReturn.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            Button btnCompleteReturn = UiTheme.CreateActionButton("✓ Seçili Aracı İade Al (Teslim Al)", UiTheme.SuccessGreen, 265, 40);
             btnCompleteReturn.Click += BtnCompleteReturn_Click;
             actionCard.Controls.Add(btnCompleteReturn);
+
+            actionCard.Resize += (s, e) =>
+            {
+                btnCompleteReturn.Location = new Point(actionCard.Width - btnCompleteReturn.Width - 18, 21);
+            };
 
             // Orta Tablo: Aktif Kiralamalar
             Panel activeCard = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 235,
+                Height = 240,
                 BackColor = UiTheme.CardBg,
                 Padding = new Padding(16)
             };
@@ -94,7 +97,7 @@ namespace VehicleRentalSystem.Forms
 
             Label lblActiveTitle = new Label
             {
-                Text = "⏳  Şu Anda Aktif Olan (Kiradaki) Araçlar — İade için bir satıra tıklayınız",
+                Text = "Şu Anda Aktif Olan (Kiradaki) Araçlar — İade için bir satıra tıklayınız",
                 Font = UiTheme.SectionFont,
                 ForeColor = UiTheme.WarningAmber,
                 Dock = DockStyle.Top,
@@ -103,20 +106,24 @@ namespace VehicleRentalSystem.Forms
 
             _dgvActiveRentals = new DataGridView { Dock = DockStyle.Fill };
             UiTheme.StyleDataGridView(_dgvActiveRentals);
-            _dgvActiveRentals.Columns.Add("Id", "Sözleşme No");
-            _dgvActiveRentals.Columns["Id"].FillWeight = 48;
+            _dgvActiveRentals.Columns.Add("Id", "No");
+            _dgvActiveRentals.Columns["Id"].FillWeight = 36;
             _dgvActiveRentals.Columns.Add("Customer", "Müşteri");
+            _dgvActiveRentals.Columns["Customer"].FillWeight = 95;
             _dgvActiveRentals.Columns.Add("Plate", "Plaka");
-            _dgvActiveRentals.Columns["Plate"].FillWeight = 65;
-            _dgvActiveRentals.Columns.Add("Vehicle", "Araç Marka / Model");
+            _dgvActiveRentals.Columns["Plate"].FillWeight = 78;
+            _dgvActiveRentals.Columns.Add("Vehicle", "Araç");
+            _dgvActiveRentals.Columns["Vehicle"].FillWeight = 128;
             _dgvActiveRentals.Columns.Add("StartDate", "Başlangıç");
-            _dgvActiveRentals.Columns["StartDate"].FillWeight = 60;
+            _dgvActiveRentals.Columns["StartDate"].FillWeight = 72;
             _dgvActiveRentals.Columns.Add("EndDate", "Bitiş");
-            _dgvActiveRentals.Columns["EndDate"].FillWeight = 60;
+            _dgvActiveRentals.Columns["EndDate"].FillWeight = 72;
             _dgvActiveRentals.Columns.Add("Days", "Süre");
-            _dgvActiveRentals.Columns["Days"].FillWeight = 45;
+            _dgvActiveRentals.Columns["Days"].FillWeight = 50;
             _dgvActiveRentals.Columns.Add("TotalPrice", "Toplam Ücret");
+            _dgvActiveRentals.Columns["TotalPrice"].FillWeight = 85;
             _dgvActiveRentals.Columns.Add("Status", "Durum");
+            _dgvActiveRentals.Columns["Status"].FillWeight = 95;
 
             _dgvActiveRentals.SelectionChanged += DgvActiveRentals_SelectionChanged;
 
@@ -134,7 +141,7 @@ namespace VehicleRentalSystem.Forms
 
             Label lblCompletedTitle = new Label
             {
-                Text = "✔️  Tamamlanan (İade Alınmış) Kiralamalar Geçmişi",
+                Text = "Tamamlanan (İade Alınmış) Kiralamalar Geçmişi",
                 Font = UiTheme.SectionFont,
                 ForeColor = UiTheme.SuccessGreen,
                 Dock = DockStyle.Top,
@@ -143,16 +150,20 @@ namespace VehicleRentalSystem.Forms
 
             _dgvCompletedRentals = new DataGridView { Dock = DockStyle.Fill };
             UiTheme.StyleDataGridView(_dgvCompletedRentals);
-            _dgvCompletedRentals.Columns.Add("Id", "Sözleşme No");
-            _dgvCompletedRentals.Columns["Id"].FillWeight = 48;
+            _dgvCompletedRentals.Columns.Add("Id", "No");
+            _dgvCompletedRentals.Columns["Id"].FillWeight = 38;
             _dgvCompletedRentals.Columns.Add("Customer", "Müşteri");
+            _dgvCompletedRentals.Columns["Customer"].FillWeight = 100;
             _dgvCompletedRentals.Columns.Add("Plate", "Plaka");
-            _dgvCompletedRentals.Columns["Plate"].FillWeight = 65;
+            _dgvCompletedRentals.Columns["Plate"].FillWeight = 80;
             _dgvCompletedRentals.Columns.Add("Vehicle", "Araç Marka / Model");
-            _dgvCompletedRentals.Columns.Add("Days", "Gün");
-            _dgvCompletedRentals.Columns["Days"].FillWeight = 45;
+            _dgvCompletedRentals.Columns["Vehicle"].FillWeight = 135;
+            _dgvCompletedRentals.Columns.Add("Days", "Süre");
+            _dgvCompletedRentals.Columns["Days"].FillWeight = 52;
             _dgvCompletedRentals.Columns.Add("TotalPrice", "Toplam Ücret");
-            _dgvCompletedRentals.Columns.Add("ReturnTime", "İade Tarihi / Durumu");
+            _dgvCompletedRentals.Columns["TotalPrice"].FillWeight = 88;
+            _dgvCompletedRentals.Columns.Add("ReturnTime", "İade Durumu");
+            _dgvCompletedRentals.Columns["ReturnTime"].FillWeight = 120;
 
             completedCard.Controls.Add(_dgvCompletedRentals);
             completedCard.Controls.Add(lblCompletedTitle);
