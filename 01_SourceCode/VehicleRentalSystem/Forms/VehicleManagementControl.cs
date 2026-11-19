@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 using VehicleRentalSystem.Models;
@@ -55,7 +55,7 @@ namespace VehicleRentalSystem.Forms
             };
             Label lblTitle = new Label
             {
-                Text = "🚗  Araç Yönetimi — Akıllı Marka/Model Katalogu, Filo Kayıt ve Güncelleme",
+                Text = "Araç Yönetimi — Akıllı Marka/Model Katalogu, Filo Kayıt ve Güncelleme",
                 Font = UiTheme.TitleFont,
                 ForeColor = UiTheme.TextLight,
                 AutoSize = true,
@@ -94,7 +94,7 @@ namespace VehicleRentalSystem.Forms
                 Text = "Seçili Kayıt: Yok (Yeni Kayıt Modu)",
                 Font = new Font("Segoe UI", 9F, FontStyle.Italic),
                 ForeColor = UiTheme.NeutralGray,
-                Location = new Point(660, 14),
+                Location = new Point(780, 14),
                 AutoSize = true
             };
             formCard.Controls.Add(_lblSelectedInfo);
@@ -193,22 +193,22 @@ namespace VehicleRentalSystem.Forms
             formCard.Controls.Add(_chkFourWheelDrive);
 
             // Butonlar (Ekle, Güncelle, Sil, Temizle)
-            Button btnAdd = UiTheme.CreateActionButton("➕ Araç Ekle", UiTheme.SuccessGreen, 135, 36);
+            Button btnAdd = UiTheme.CreateActionButton("+ Araç Ekle", UiTheme.SuccessGreen, 135, 36);
             btnAdd.Location = new Point(16, 160);
             btnAdd.Click += BtnAdd_Click;
             formCard.Controls.Add(btnAdd);
 
-            Button btnUpdate = UiTheme.CreateActionButton("✏️ Güncelle", UiTheme.ActionBlue, 135, 36);
+            Button btnUpdate = UiTheme.CreateActionButton("✓ Güncelle", UiTheme.ActionBlue, 135, 36);
             btnUpdate.Location = new Point(162, 160);
             btnUpdate.Click += BtnUpdate_Click;
             formCard.Controls.Add(btnUpdate);
 
-            Button btnDelete = UiTheme.CreateActionButton("🗑️ Aracı Sil", UiTheme.DangerRed, 135, 36);
+            Button btnDelete = UiTheme.CreateActionButton("✕ Aracı Sil", UiTheme.DangerRed, 135, 36);
             btnDelete.Location = new Point(308, 160);
             btnDelete.Click += BtnDelete_Click;
             formCard.Controls.Add(btnDelete);
 
-            Button btnClear = UiTheme.CreateActionButton("🔄 Formu Temizle", Color.FromArgb(71, 85, 105), 145, 36);
+            Button btnClear = UiTheme.CreateActionButton("↺ Formu Temizle", Color.FromArgb(71, 85, 105), 145, 36);
             btnClear.Location = new Point(454, 160);
             btnClear.Click += (s, e) => ClearForm();
             formCard.Controls.Add(btnClear);
@@ -225,7 +225,7 @@ namespace VehicleRentalSystem.Forms
 
             Label lblGridTitle = new Label
             {
-                Text = "📋  Kayıtlı Araç Listesi (Düzenlemek veya silmek için tablodan bir araca tıklayınız)",
+                Text = "Kayıtlı Araç Listesi (Düzenlemek veya silmek için tablodan bir araca tıklayınız)",
                 Font = UiTheme.SectionFont,
                 ForeColor = UiTheme.PrimaryBlue,
                 Dock = DockStyle.Top,
@@ -237,21 +237,21 @@ namespace VehicleRentalSystem.Forms
             _dgvVehicles.Columns.Add("Id", "ID");
             _dgvVehicles.Columns["Id"].FillWeight = 34;
             _dgvVehicles.Columns.Add("Plate", "Plaka");
-            _dgvVehicles.Columns["Plate"].FillWeight = 76;
-            _dgvVehicles.Columns.Add("Category", "Kategori (Sınıf)");
+            _dgvVehicles.Columns["Plate"].FillWeight = 82;
+            _dgvVehicles.Columns.Add("Category", "Kategori");
             _dgvVehicles.Columns["Category"].FillWeight = 85;
             _dgvVehicles.Columns.Add("Brand", "Marka");
-            _dgvVehicles.Columns["Brand"].FillWeight = 68;
+            _dgvVehicles.Columns["Brand"].FillWeight = 76;
             _dgvVehicles.Columns.Add("Model", "Model");
-            _dgvVehicles.Columns["Model"].FillWeight = 76;
+            _dgvVehicles.Columns["Model"].FillWeight = 85;
             _dgvVehicles.Columns.Add("Year", "Yıl");
             _dgvVehicles.Columns["Year"].FillWeight = 48;
-            _dgvVehicles.Columns.Add("Rate", "Ücret/Gün");
-            _dgvVehicles.Columns["Rate"].FillWeight = 76;
+            _dgvVehicles.Columns.Add("Rate", "Günlük Ücret");
+            _dgvVehicles.Columns["Rate"].FillWeight = 82;
             _dgvVehicles.Columns.Add("Detail", "Teknik Özellik");
-            _dgvVehicles.Columns["Detail"].FillWeight = 135;
+            _dgvVehicles.Columns["Detail"].FillWeight = 150;
             _dgvVehicles.Columns.Add("Status", "Durum");
-            _dgvVehicles.Columns["Status"].FillWeight = 74;
+            _dgvVehicles.Columns["Status"].FillWeight = 76;
 
             _dgvVehicles.SelectionChanged += DgvVehicles_SelectionChanged;
 
