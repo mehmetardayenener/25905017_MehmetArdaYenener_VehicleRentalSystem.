@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 using VehicleRentalSystem.Models;
@@ -45,7 +45,7 @@ namespace VehicleRentalSystem.Forms
             };
             Label lblTitle = new Label
             {
-                Text = "👤  Müşteri Yönetimi — Müşteri Kayıt, Güncelleme ve Silme",
+                Text = "Müşteri Yönetimi — Müşteri Kayıt, Güncelleme ve Silme",
                 Font = UiTheme.TitleFont,
                 ForeColor = UiTheme.TextLight,
                 AutoSize = true,
@@ -84,7 +84,7 @@ namespace VehicleRentalSystem.Forms
                 Text = "Seçili Müşteri: Yok (Yeni Kayıt Modu)",
                 Font = new Font("Segoe UI", 9F, FontStyle.Italic),
                 ForeColor = UiTheme.NeutralGray,
-                Location = new Point(560, 14),
+                Location = new Point(680, 14),
                 AutoSize = true
             };
             formCard.Controls.Add(_lblSelectedCustomer);
@@ -127,22 +127,22 @@ namespace VehicleRentalSystem.Forms
             UiTheme.StyleInputControl(_txtLicenseNo);
             formCard.Controls.Add(_txtLicenseNo);
 
-            Button btnAdd = UiTheme.CreateActionButton("➕ Müşteri Ekle", UiTheme.SuccessGreen, 145, 36);
+            Button btnAdd = UiTheme.CreateActionButton("+ Müşteri Ekle", UiTheme.SuccessGreen, 145, 36);
             btnAdd.Location = new Point(16, 112);
             btnAdd.Click += BtnAdd_Click;
             formCard.Controls.Add(btnAdd);
 
-            Button btnUpdate = UiTheme.CreateActionButton("✏️ Güncelle", UiTheme.ActionBlue, 145, 36);
+            Button btnUpdate = UiTheme.CreateActionButton("✓ Güncelle", UiTheme.ActionBlue, 145, 36);
             btnUpdate.Location = new Point(172, 112);
             btnUpdate.Click += BtnUpdate_Click;
             formCard.Controls.Add(btnUpdate);
 
-            Button btnDelete = UiTheme.CreateActionButton("🗑️ Müşteriyi Sil", UiTheme.DangerRed, 145, 36);
+            Button btnDelete = UiTheme.CreateActionButton("✕ Müşteriyi Sil", UiTheme.DangerRed, 145, 36);
             btnDelete.Location = new Point(328, 112);
             btnDelete.Click += BtnDelete_Click;
             formCard.Controls.Add(btnDelete);
 
-            Button btnClear = UiTheme.CreateActionButton("🔄 Formu Temizle", Color.FromArgb(71, 85, 105), 145, 36);
+            Button btnClear = UiTheme.CreateActionButton("↺ Formu Temizle", Color.FromArgb(71, 85, 105), 145, 36);
             btnClear.Location = new Point(484, 112);
             btnClear.Click += (s, e) => ClearForm();
             formCard.Controls.Add(btnClear);
@@ -158,7 +158,7 @@ namespace VehicleRentalSystem.Forms
 
             Label lblGridTitle = new Label
             {
-                Text = "📋  Kayıtlı Müşteriler Listesi (İşlem yapmak istediğiniz müşteriye tıklayınız)",
+                Text = "Kayıtlı Müşteriler Listesi (İşlem yapmak istediğiniz müşteriye tıklayınız)",
                 Font = UiTheme.SectionFont,
                 ForeColor = UiTheme.PrimaryBlue,
                 Dock = DockStyle.Top,
