@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -53,11 +53,12 @@ namespace VehicleRentalSystem.Models
                 if (word.Length < 2)
                     throw new ArgumentException(string.Format("Müşteri {0} tek harften oluşamaz!", fieldLabel));
 
-                // Aynı harfin arka arkaya 2'den fazla veya kelimenin tamamında aşırı tekrarını engelle ("aaab", "mmmm")
-                if (Regex.IsMatch(word, @"(?i)([a-zğüşıöç])\1"))
-                    throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Aynı harfin ardışık tekrarı kabul edilmez.", fieldLabel, word));
+                // Aynı harfin arka arkaya 3 veya daha fazla tekrarını engelle ("aaa", "kkk").
+                // İkili ünsüz tekrarına izin verilir (Örn: Abdullah, Muhammed, Hakkı, İzzet).
+                if (Regex.IsMatch(word, @"(?i)([a-zğüşıöç])\1\1"))
+                    throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Aynı harfin 3 veya daha fazla ardışık tekrarı kabul edilmez.", fieldLabel, word));
 
-                // Türkçe ve dünya isimlerinde nadir/imkansız karakter kombinasyonlarını denetle (w, x, q kontrolü)
+                // Türkçe alfabe dışı anlamsız harf karakterlerini denetle (q, w, x)
                 if (Regex.IsMatch(word, @"(?i)[qwx]"))
                     throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Lütfen geçerli Türkçe karakterlerle gerçek bir {0} giriniz.", fieldLabel, word));
 
@@ -65,8 +66,9 @@ namespace VehicleRentalSystem.Models
                 int consecutiveVowels = 0;
                 int consecutiveConsonants = 0;
 
-                foreach (char ch in word)
+                for (int i = 0; i < word.Length; i++)
                 {
+                    char ch = word[i];
                     if (Vowels.IndexOf(ch) >= 0)
                     {
                         vowelCount++;
@@ -79,15 +81,15 @@ namespace VehicleRentalSystem.Models
                     {
                         consecutiveConsonants++;
                         consecutiveVowels = 0;
-                        // Türkçede kelime başında 2 sessiz ("tr...", "kr..." hariç) veya kelime içinde 3'ten fazla sessiz yan yana gelemez
-                        if (consecutiveConsonants > 3 || (word.IndexOf(ch) == 1 && consecutiveConsonants == 2))
+                        // Türkçede yan yana 3'ten fazla sessiz harf gelemez ve kelime başında 2 sessiz ("br", "kr", "st" hariç) rastgele giriş sayılır
+                        if (consecutiveConsonants > 3 || (i == 1 && consecutiveConsonants == 2 && !Regex.IsMatch(word.Substring(0, 2), @"(?i)^(br|kr|pr|st|tr|sp|sk|pl|bl|fl|kl)$")))
                             throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Rastgele harf dizisi tespit edildi (hece yapısı geçersiz).", fieldLabel, word));
                     }
                 }
 
-                // Sesli harf oranı en az %25, en fazla %75 olmalıdır
+                // Sesli harf oranı en az %20, en fazla %75 olmalıdır
                 double vowelRatio = (double)vowelCount / word.Length;
-                if (vowelCount == 0 || vowelRatio < 0.25 || vowelRatio > 0.75)
+                if (vowelCount == 0 || vowelRatio < 0.20 || vowelRatio > 0.75)
                     throw new ArgumentException(string.Format("Geçersiz müşteri {0}: '{1}'! Lütfen gerçek ve anlamlı bir {0} giriniz.", fieldLabel, word));
             }
         }
