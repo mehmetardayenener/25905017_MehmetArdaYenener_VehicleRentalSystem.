@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -24,8 +24,8 @@ namespace VehicleRentalSystem.Forms
             _manager = new RentalManager();
 
             Text = "Araç Kiralama Yönetim Sistemi (Vehicle Rental Management System) — BGY203 / YBS223";
-            Size = new Size(1240, 760);
-            MinimumSize = new Size(1100, 680);
+            Size = new Size(1380, 800);
+            MinimumSize = new Size(1200, 720);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = UiTheme.ContentBg;
             Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
@@ -55,10 +55,10 @@ namespace VehicleRentalSystem.Forms
 
             Label lblAppTitle = new Label
             {
-                Text = "🚘 ARAÇ KİRALAMA\nYÖNETİM SİSTEMİ",
-                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                Text = "ARAÇ KİRALAMA\nYÖNETİM SİSTEMİ",
+                Font = new Font("Segoe UI", 12.5F, FontStyle.Bold),
                 ForeColor = Color.White,
-                Location = new Point(16, 16),
+                Location = new Point(18, 18),
                 AutoSize = true
             };
             brandPanel.Controls.Add(lblAppTitle);
@@ -103,11 +103,11 @@ namespace VehicleRentalSystem.Forms
             // Menü Butonları
             string[] menuTitles = new string[]
             {
-                "  📊   1. Ana Sayfa (Dashboard)",
-                "  🚗   2. Araç Yönetimi",
-                "  👤   3. Müşteri Yönetimi",
-                "  🔑   4. Araç Kiralama",
-                "  ↩️   5. Araç İade İşlemleri"
+                "  ▪  1. Ana Sayfa (Dashboard)",
+                "  ▪  2. Araç Yönetimi",
+                "  ▪  3. Müşteri Yönetimi",
+                "  ▪  4. Araç Kiralama",
+                "  ▪  5. Araç İade İşlemleri"
             };
 
             int topOffset = 118;
