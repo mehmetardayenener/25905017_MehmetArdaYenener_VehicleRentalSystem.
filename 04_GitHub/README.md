@@ -1,4 +1,4 @@
-<!-- Main Headline -->
+﻿<!-- Main Headline -->
 <h1 align="center"> 🚘 Araç Kiralama Yönetim Sistemi — C# Windows Forms GUI </h1>
 <h3 align="center"> (Vehicle Rental Management System — BGY203 / YBS223 OOP Dönem Projesi) </h3>
 
@@ -24,7 +24,7 @@ Projenin temel odağı yalnızca ekleme, listeleme, güncelleme ve silme (*CRUD*
 | **Ders Kodu ve Adı** | BGY203 / YBS223 — Nesne Tabanlı Programlama |
 | **Öğretim Elemanı** | Dr. Öğr. Üyesi Tohid YOUSEFİ |
 | **Repository Adı** | `25905017_MehmetArdaYenener_VehicleRentalSystem` |
-| **GitHub Bağlantısı** | `https://github.com/ardayenener33-prog/25905017_MehmetArdaYenener_VehicleRentalSystem` |
+| **GitHub Bağlantısı** | `https://github.com/mehmetardayenener/25905017_MehmetArdaYenener_VehicleRentalSystem` |
 | **Teslim Tarihi** | 20 / 11 / 2026 |
 
 ---
@@ -158,7 +158,7 @@ Sistemde zaten kayıtlı olan bir plaka (Örn: `34 ABC 101`) tekrar eklenmeye ç
 ![Plaka Tekrarı Hatası](screenshots/03_validation_duplicate_plate.png)
 
 ### 🛡️ Doğrulama Kalkanı 2: Rastgele / Tanımsız Marka ve Model Girişi Engeli (`VehicleCatalog`)
-Kullanıcı Marka kutusuna `ci` yazdığında otomatik olarak **`Citroen`** önerilir ve Model kutusunda sadece gerçek Citroen modelleri (`C3`, `C4`, `C4 X`, `C5 Aircross` vb.) açılır. Eğer kullanıcı katalogda bulunmayan rastgele bir marka (`asdfg_rastgele`), model (`qwert123`) veya negatif ücret (`-500`) yazarsa kapsülleme katmanı işlemi anında durdurur:
+Kullanıcı Marka kutusuna `ci` yazdığında otomatik olarak **`Citroen`** önerilir ve Model kutusunda sadece gerçek Citroen modelleri (`C3`, `C4`, `C4 X`, `C5 Aircross` vb.) açılır. Eğer kullanıcı katalogda bulunmayan tanımsız bir marka (Örn: `GORUNTU BANA AIT`) veya geçersiz bir model yazarsa kapsülleme katmanı işlemi anında durdurur:
 
 ![Geçersiz Araç Girdisi Hatası](screenshots/04_validation_invalid_vehicle_input.png)
 
@@ -173,8 +173,8 @@ Sol menüden **`3. Müşteri Yönetimi`** seçildiğinde müşteri kayıtları y
 
 ![Müşteri Yönetimi Ekranı](screenshots/05_customer_management.png)
 
-### 🛡️ Doğrulama Kalkanı 3: Rastgele Müşteri Adı / Soyadı (`asdfg`, `trklm`), Boş Alan ve Geçersiz Telefon Engeli
-Müşteri adına veya soyadına rastgele harf dizileri (`asdfg`, `trklm`), rakam/sembol yazıldığında, zorunlu alanlar boş bırakıldığında veya geçersiz telefon numarası (`12345`) girildiğinde sistem uyarı verir ve hatalı kayda izin vermez:
+### 🛡️ Doğrulama Kalkanı 3: Rastgele Müşteri Adı / Soyadı (`ASHDHASDHAS`), Boş Alan ve Geçersiz Telefon Engeli
+Müşteri adına veya soyadına rastgele harf dizileri (Örn: `ASHDHASDHAS`), rakam/sembol yazıldığında, zorunlu alanlar boş bırakıldığında veya geçersiz telefon numarası girildiğinde sistem uyarı verir ve hatalı kayda izin vermez:
 
 ![Müşteri Doğrulama Hatası](screenshots/06_validation_customer_input.png)
 
@@ -217,3 +217,4 @@ Sol menüden **`5. Araç İade İşlemleri`** seçildiğinde kiradaki araçları
   <b>Kapadokya Üniversitesi • BGY203 / YBS223 Nesne Tabanlı Programlama Proje Ödevi (2026)</b><br>
   Geliştirici: <b>Mehmet Arda Yenener (25905017)</b> — Yazılım Geliştirme
 </p>
+
